@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guangzhou · 广州三日慢行笔记 · Quảng Châu (Jan 11–13, 2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-muted: #F1EEE7;
+      --border: #E4DFD5;
+      --border-strong: #D2CBBF;
+      --ink: #23221F;
+      --ink-secondary: #5C5952;
+      --ink-muted: #8A857B;
+      --day1: #4A6572;
+      --day2: #8D6E52;
+      --day3: #5E7568;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-subtle: 0 2px 12px rgba(35, 34, 31, 0.04);
+      --shadow-float: 0 12px 32px rgba(35, 34, 31, 0.10);
+      --font-sans: 'Sora', 'Noto Sans SC', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 84px;
+    }
+
+    /* Top Sticky Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--day1);
+      box-shadow: 12px 0 0 var(--day2), 24px 0 0 var(--day3);
+      margin-right: 26px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(35, 34, 31, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--ink-secondary);
+      background: #FCFBF9;
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn.primary:hover {
+      background: #383631;
+    }
+
+    .btn.edit-active {
+      background: var(--day1);
+      color: #FFFFFF;
+      border-color: var(--day1);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero Editorial Header */
+    .hero {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 14px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 28px;
+      align-items: end;
+    }
+
+    .hero-title-zh {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .hero-title-en {
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .hero-title-vi {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .hero-sub {
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .base-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .base-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--day1);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .base-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .base-note {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .planner-callout {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--day1);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Main View Tabs */
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .sync-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--day3);
+    }
+
+    .sync-dot.local {
+      background: var(--day2);
+    }
+
+    /* Edit Toolbar */
+    .edit-banner {
+      display: none;
+      background: #EEF2F4;
+      border: 1px solid #C8D4DA;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .edit-banner.visible {
+      display: flex;
+    }
+
+    .edit-banner-text {
+      font-size: 13px;
+      color: #2B3B44;
+    }
+
+    .edit-banner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Overview Mini Map */
+    .overview-map-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .overview-map-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .legend-diamond {
+      width: 9px;
+      height: 9px;
+      background: var(--ink);
+      transform: rotate(45deg);
+    }
+
+    #mini-map {
+      width: 100%;
+      height: 290px;
+      background: #EFECE6;
+      z-index: 1;
+    }
+
+    #full-map {
+      width: 100%;
+      height: 580px;
+      background: #EFECE6;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    /* Day Sections */
+    .day-section {
+      margin-bottom: 44px;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-theme {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .day-theme-sub {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .day-summary {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 760px;
+    }
+
+    /* Stop Cards */
+    .stops-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      box-shadow: var(--shadow-subtle);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .stop-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .stop-visual {
+      position: relative;
+      background: var(--surface-muted);
+      border-right: 1px solid var(--border);
+      min-height: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stop-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .stop-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stop-index-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .stop-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .stop-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stop-time {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .stop-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--ink-secondary);
+      color: var(--ink);
+    }
+
+    .trilingual-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lang-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lang-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+
+    .stop-title-zh {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .stop-title-en {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .stop-title-vi {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .stop-desc-zh {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .stop-desc-en {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .stop-desc-vi {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .stop-tip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stop-tip-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Language Mode Visibility */
+    body[data-lang="zh"] .lang-en,
+    body[data-lang="zh"] .lang-vi { display: none !important; }
+    body[data-lang="en"] .lang-zh,
+    body[data-lang="en"] .lang-vi { display: none !important; }
+    body[data-lang="vi"] .lang-zh,
+    body[data-lang="vi"] .lang-en { display: none !important; }
+
+    /* Single-language prominence adjustment */
+    body[data-lang="en"] .stop-title-en,
+    body[data-lang="vi"] .stop-title-vi {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    body[data-lang="en"] .stop-desc-en,
+    body[data-lang="vi"] .stop-desc-vi {
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    body[data-lang="en"] .hero-title-en,
+    body[data-lang="vi"] .hero-title-vi {
+      font-size: clamp(26px, 3.6vw, 34px);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Checklist & Notes Tab */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .checklist-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-item.done {
+      opacity: 0.62;
+    }
+
+    .check-item.done .check-text {
+      text-decoration: line-through;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--day1);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .notes-box {
+      width: 100%;
+      min-height: 130px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--bg);
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .notes-box:focus {
+      outline: none;
+      border-color: var(--day1);
+      background: var(--surface);
+    }
+
+    .note-lang-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Slide-over Editor Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 34, 31, 0.36);
+      z-index: 90;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(520px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .helper-text {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Hide non-active tabs */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Custom Leaflet Markers */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .base-pin {
+      width: 18px;
+      height: 18px;
+      background: var(--ink);
+      border: 2px solid #FFFFFF;
+      transform: rotate(45deg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .hero-grid,
+      .stop-card,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .stop-visual {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        height: 195px;
+        min-height: 195px;
+      }
+
+      #full-map {
+        height: 440px;
+      }
+    }
+
+    /* Print / PDF */
+    @media print {
+      .topbar, .view-tabs, .edit-banner, .stop-actions, .overview-map-wrap, .drawer-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .tab-panel { display: block !important; }
+      #panel-map { display: none !important; }
+      .stop-card {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body data-lang="all">
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GUANGZHOU · 2027.01</span>
+      </div>
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Language switcher">
+          <button data-lang-btn="all" class="active">中·EN·VI</button>
+          <button data-lang-btn="zh">中</button>
+          <button data-lang-btn="en">EN</button>
+          <button data-lang-btn="vi">VI</button>
+        </div>
+        <button class="btn" id="toggle-edit-btn">编辑模式 · Edit</button>
+        <button class="btn" id="print-btn">打印 / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" id="hero-section"></section>
+
+    <!-- View Tabs -->
+    <nav class="view-tabs" aria-label="Views">
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="itinerary">行程 · Itinerary · Lịch trình</button>
+        <button class="tab-btn" data-tab="map">路线地图 · Map · Bản đồ</button>
+        <button class="tab-btn" data-tab="notes">清单与备忘 · Notes · Ghi chú</button>
+      </div>
+      <div class="sync-status" id="sync-status">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-label">Loading itinerary.json...</span>
+      </div>
+    </nav>
+
+    <!-- Edit Mode Banner -->
+    <div class="edit-banner" id="edit-banner">
+      <div class="edit-banner-text">
+        <strong>编辑模式已开启 · Edit Mode</strong> — 修改后点击右侧导出，将 <code>itinerary.json</code> 覆盖提交到 GitHub 仓库，双方网页即同步更新。
+      </div>
+      <div class="edit-banner-actions">
+        <button class="btn primary" id="download-json-btn">下载 itinerary.json</button>
+        <button class="btn" id="copy-json-btn">复制 JSON</button>
+        <button class="btn" id="import-json-btn">导入 JSON</button>
+        <button class="btn" id="reset-repo-btn">恢复仓库原版</button>
+        <input type="file" id="import-json-file" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+    <!-- Panel 1: Itinerary -->
+    <section class="tab-panel active" id="panel-itinerary">
+      <div class="overview-map-wrap">
+        <div class="overview-map-bar">
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-diamond"></span> 永庆坊据点 · Base</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--day1)"></span> Day 1 · 1.11</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--day2)"></span> Day 2 · 1.12</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--day3)"></span> Day 3 · 1.13</span>
+          </div>
+          <button class="chip-btn" id="open-full-map-btn">展开大图 · Expand Map</button>
+        </div>
+        <div id="mini-map"></div>
+      </div>
+
+      <div id="days-container"></div>
+    </section>
+
+    <!-- Panel 2: Full Map -->
+    <section class="tab-panel" id="panel-map">
+      <div class="overview-map-bar" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:14px;">
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-diamond"></span> 永庆坊据点 · Base</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--day1)"></span> Day 1 (西关 / 沙面)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--day2)"></span> Day 2 (东山口 / 二沙岛)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--day3)"></span> Day 3 (粤剧馆 / 白鹅潭)</span>
+        </div>
+        <div class="controls">
+          <button class="chip-btn" data-map-filter="all">全部 · All</button>
+          <button class="chip-btn" data-map-filter="0">Day 1</button>
+          <button class="chip-btn" data-map-filter="1">Day 2</button>
+          <button class="chip-btn" data-map-filter="2">Day 3</button>
+        </div>
+      </div>
+      <div id="full-map"></div>
+    </section>
+
+    <!-- Panel 3: Checklist & Notes -->
+    <section class="tab-panel" id="panel-notes">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-title">
+            <span>行前清单 · Checklist · Chuẩn bị</span>
+            <button class="chip-btn" id="add-check-btn">+ 添加项</button>
+          </div>
+          <ul class="checklist-list" id="checklist-container"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>共享备忘 · Shared Notes · Ghi chú</span>
+          </div>
+          <div class="note-lang-group">
+            <div class="field lang-zh">
+              <label>中文备忘</label>
+              <textarea class="notes-box" id="note-zh"></textarea>
+            </div>
+            <div class="field lang-en">
+              <label>English Notes</label>
+              <textarea class="notes-box" id="note-en"></textarea>
+            </div>
+            <div class="field lang-vi">
+              <label>Ghi chú Tiếng Việt</label>
+              <textarea class="notes-box" id="note-vi"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Stop Editor -->
+  <div class="drawer-backdrop" id="editor-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Edit stop">
+      <div class="drawer-header">
+        <strong id="drawer-title">编辑站点 · Edit Stop</strong>
+        <button class="chip-btn" id="close-drawer-btn">关闭 · Close</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field-row">
+          <div class="field">
+            <label>时间 · Time</label>
+            <input type="text" id="ed-time" placeholder="14:30 – 17:00" />
+          </div>
+          <div class="field">
+            <label>插画模板 · Illustration</label>
+            <select id="ed-svg">
+              <option value="xiguan-noodle">西关满洲窗 · Xiguan Noodle</option>
+              <option value="yongqing-bridge">永庆坊拱桥 · Yongqing Canal</option>
+              <option value="shamian-banyan">沙面古榕洋房 · Shamian Sunset</option>
+              <option value="claypot-dinner">砂锅粤菜 · Cantonese Claypot</option>
+              <option value="yumcha-garden">岭南早茶 · Yum Cha Pavilion</option>
+              <option value="dongshan-villa">东山红砖洋房 · Red-Brick Villa</option>
+              <option value="ersha-skyline">二沙岛天际线 · Ersha Dusk</option>
+              <option value="listening-bar">黑胶听音 · Listening Bar</option>
+              <option value="opera-garden">粤剧园林水榭 · Opera Garden</option>
+              <option value="roast-lunch">瓦煲饭与骑楼 · Xiguan Lunch</option>
+              <option value="baietan-museum">白鹅潭美术馆 · Bai'etan Art Center</option>
+              <option value="departure-pastry">广式手信返程 · Souvenir & Departure</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>实拍图片路径或链接 · Image Path / URL (可选)</label>
+          <input type="text" id="ed-image" placeholder="./images/shamian.jpg 或 https://..." />
+          <div class="helper-text">把照片放进仓库 <code>images/</code> 文件夹后填 <code>./images/文件名.jpg</code>，双方打开网址都能看到。留空则显示极简建筑插画。</div>
+        </div>
+
+        <div class="field">
+          <label>标题（中文）</label>
+          <input type="text" id="ed-title-zh" />
+        </div>
+        <div class="field">
+          <label>Title (English)</label>
+          <input type="text" id="ed-title-en" />
+        </div>
+        <div class="field">
+          <label>Tiêu đề (Tiếng Việt)</label>
+          <input type="text" id="ed-title-vi" />
+        </div>
+
+        <div class="field">
+          <label>详情（中文）</label>
+          <textarea id="ed-desc-zh"></textarea>
+        </div>
+        <div class="field">
+          <label>Description (English)</label>
+          <textarea id="ed-desc-en"></textarea>
+        </div>
+        <div class="field">
+          <label>Mô tả (Tiếng Việt)</label>
+          <textarea id="ed-desc-vi"></textarea>
+        </div>
+
+        <div class="field">
+          <label>交通与贴士（中文）</label>
+          <input type="text" id="ed-tip-zh" />
+        </div>
+        <div class="field">
+          <label>Transit & Tip (English)</label>
+          <input type="text" id="ed-tip-en" />
+        </div>
+        <div class="field">
+          <label>Di chuyển & Mẹo (Tiếng Việt)</label>
+          <input type="text" id="ed-tip-vi" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>纬度 · Latitude</label>
+            <input type="number" step="0.0001" id="ed-lat" />
+          </div>
+          <div class="field">
+            <label>经度 · Longitude</label>
+            <input type="number" step="0.0001" id="ed-lng" />
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn" id="cancel-drawer-btn">取消</button>
+        <button class="btn primary" id="save-drawer-btn">保存修改 · Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const FALLBACK_DATA = {"meta": {"title": {"zh": "广州三日慢行笔记", "en": "Guangzhou · 3-Day Slow Itinerary", "vi": "Hành Trình Chậm Rãi 3 Ngày Tại Quảng Châu"}, "subtitle": {"zh": "永庆坊据点 · 建筑、街区、早茶与江岸光影", "en": "Based at Yongqing Fang · Architecture, Arcades, Yum Cha & River Light", "vi": "Điểm dừng Vĩnh Khánh Phường · Kiến trúc, Phố cổ, Dim Sum & Ánh sáng ven sông"}, "dates": "2027.01.11 (Mon) — 2027.01.13 (Wed)", "duration": {"zh": "三天两夜 · 周一午间抵达 / 周三17:00后返程", "en": "3 Days 2 Nights · Arrive Mon Noon / Depart Wed 17:00+", "vi": "3 Ngày 2 Đêm · Đến trưa Thứ 2 / Về sau 17:00 Thứ 4"}, "base": {"name": {"zh": "永庆坊据点（恩宁路）", "en": "Yongqing Fang Base (Enning Rd)", "vi": "Nơi lưu trú: Khu Vĩnh Khánh Phường"}, "note": {"zh": "近地铁1/6号线黄沙站、1号线长寿路站，老城步行可达度极高。", "en": "Near Huangsha (Line 1/6) & Changshou Rd (Line 1) stations. Walkable Xiguan core.", "vi": "Gần ga Hoàng Sa (Tuyến 1/6) và Trường Thọ Lộ (Tuyến 1), rất tiện đi bộ."}, "lat": 23.1156, "lng": 113.2408}, "plannerNote": {"zh": "1月11日为周一，广州公立展馆（粤剧艺术博物馆、广东美术馆等）普遍闭馆；因此首日专注西关开放街区与沙面日落，将园林博物馆与白鹅潭艺术中心顺移至周三，全程不绕路、不跑空。", "en": "Since Jan 11 falls on a Monday—when public museums in Guangzhou close—Day 1 focuses on open heritage streets and Shamian sunset, saving the Cantonese Opera Museum and Bai'etan Art Center for Wednesday.", "vi": "Ngày 11/1 là Thứ Hai, các bảo tàng công lập ở Quảng Châu đóng cửa; vì vậy Ngày 1 ưu tiên dạo phố cổ mở và ngắm hoàng hôn Sa Diện, dành bảo tàng và triển lãm cho Thứ Tư."}}, "days": [{"id": "day-1", "dayNumber": 1, "date": "2027-01-11", "weekday": {"zh": "周一", "en": "Monday", "vi": "Thứ Hai"}, "accent": "#4A6572", "accentSoft": "#EDF2F4", "theme": {"zh": "西关骑楼、永庆坊与沙面日落", "en": "Xiguan Arcades, Yongqing Fang & Shamian Sunset", "vi": "Phố cổ Tây Quan, Vĩnh Khánh Phường & Hoàng hôn Sa Diện"}, "summary": {"zh": "中午落地放好行李后，全部围绕住处步行展开，用一碗云吞面、慢逛青砖街区和珠江边蓝调时刻开启广州。", "en": "All walkable from base after dropping bags at noon—easing in with Xiguan comfort food, quiet brick alleys, and blue hour by the Pearl River.", "vi": "Trọn vẹn hành trình đi bộ quanh chỗ nghỉ sau khi gửi hành lý buổi trưa—khởi đầu nhẹ nhàng với ẩm thực Tây Quan, phố gạch cổ và giờ xanh ven sông."}, "stops": [{"id": "d1-s1", "time": "12:00 – 14:00", "category": "food", "svg": "xiguan-noodle", "image": "", "lat": 23.1172, "lng": 113.2418, "title": {"zh": "抵达永庆坊周边 & 西关第一餐", "en": "Arrive near Yongqing Fang & First Xiguan Meal", "vi": "Đến Vĩnh Khánh Phường & Bữa đầu kiểu Tây Quan"}, "desc": {"zh": "办理入住或寄存行李，步行到恩宁路、宝华路一带吃地道竹升云吞面、艇仔粥，再配一碗暖胃的姜撞奶或双皮奶。", "en": "Check in or drop bags, then walk along Enning & Baohua Rd for bamboo-pole wonton noodles, sampan congee, and warm ginger milk curd.", "vi": "Nhận phòng hoặc gửi hành lý, đi bộ ra phố Ân Ninh – Bảo Hoa thưởng thức mì hoành thánh sợi thủ công, cháo thuyền và sữa gừng ấm."}, "tip": {"zh": "地铁1/6号线「黄沙站」或1号线「长寿路站」步行约8–10分钟即可到达永庆坊片区。", "en": "8–10 min walk from Huangsha Station (Line 1/6) or Changshou Rd Station (Line 1).", "vi": "Đi bộ 8–10 phút từ ga Hoàng Sa (Tuyến 1/6) hoặc ga Trường Thọ Lộ (Tuyến 1)."}}, {"id": "d1-s2", "time": "14:30 – 17:00", "category": "walk", "svg": "yongqing-bridge", "image": "", "lat": 23.1188, "lng": 113.2378, "title": {"zh": "永庆坊、荔枝湾涌 & 午后咖啡", "en": "Yongqing Fang, Lizhiwan Canal & Coffee Break", "vi": "Vĩnh Khánh Phường, Kênh Lệ Chi Loan & Cà phê chiều"}, "desc": {"zh": "慢逛青砖骑楼、满洲窗与钟书阁，沿着荔枝湾涌树荫散步。下午的侧逆光打在砖墙与水面上非常适合街拍与胶片，逛累了挑一间安静的社区咖啡馆坐一会儿。", "en": "Wander grey-brick arcades, stained-glass Manchuria windows, Zhongshuge Bookstore, and tree-lined canals. Soft late-afternoon light is ideal for photography, followed by a quiet neighborhood café.", "vi": "Dạo qua những dãy nhà vòm gạch cổ, cửa kính màu Mãn Châu, nhà sách Chung Thư Các và bờ kênh rợp bóng cây. Nắng chiều nghiêng rất hợp chụp ảnh, sau đó nghỉ chân ở quán cà phê yên tĩnh."}, "tip": {"zh": "全程步行。周一避开室内闭馆展厅，专注开放街区、骑楼肌理与独立小店。", "en": "Fully walkable. Monday skips closed museum halls to focus on open streets and independent shops.", "vi": "Hoàn toàn đi bộ. Thứ Hai tránh các phòng trưng bày đóng cửa, tập trung vào phố cổ mở và tiệm nhỏ."}}, {"id": "d1-s3", "time": "17:15 – 19:00", "category": "view", "svg": "shamian-banyan", "image": "", "lat": 23.1095, "lng": 113.2435, "title": {"zh": "沙面岛日落与蓝调时刻", "en": "Shamian Island Golden & Blue Hour", "vi": "Hoàng hôn & Giờ xanh trên Đảo Sa Diện"}, "desc": {"zh": "过桥上沙面岛，在百年古榕与低饱和度欧陆历史建筑之间散步。17:30–18:30前后的珠江堤岸光线柔和，从暖金过渡到沉静的蓝调时刻。", "en": "Cross onto Shamian Island to stroll beneath century-old banyan trees and muted neoclassical facades. Watch the Pearl River shift from warm gold into calm blue hour.", "vi": "Qua cầu sang đảo Sa Diện, dạo bước dưới tán đa trăm tuổi và các tòa nhà châu Âu cổ sắc trầm. Ngắm sông Châu Giang chuyển từ nắng vàng sang giờ xanh dịu mát."}, "tip": {"zh": "从永庆坊步行约15分钟（经黄沙人行天桥直接进岛）；冬季1月江边微凉，建议带件轻薄外套。", "en": "15-min walk from Yongqing Fang via Huangsha footbridge. Bring a light jacket for the January river breeze.", "vi": "Đi bộ 15 phút từ Vĩnh Khánh Phường qua cầu vượt Hoàng Sa. Gió sông tháng 1 hơi se lạnh, nên mang áo khoác nhẹ."}}, {"id": "d1-s4", "time": "19:30 – 21:30", "category": "food", "svg": "claypot-dinner", "image": "", "lat": 23.1112, "lng": 113.2462, "title": {"zh": "沙面 / 西关粤菜晚餐 & 沿江夜行", "en": "Cantonese Dinner & Riverside Night Walk", "vi": "Bữa tối Quảng Đông & Dạo đêm ven sông"}, "desc": {"zh": "在沙面周边或老西关吃一顿热气腾腾的粤菜：啫啫煲、白切鸡、清蒸鱼与老火靓汤。饭后沿珠江堤岸慢慢散步回永庆坊。", "en": "Settle into a warm Cantonese dinner nearby—sizzling claypots, poached chicken, steamed fish, and slow-simmered soup—followed by an unhurried riverside walk back.", "vi": "Thưởng thức bữa tối Quảng Đông ấm nóng với niêu đất xèo xèo, gà luộc, cá hấp và canh hầm, rồi tản bộ thư thả dọc bờ sông về chỗ nghỉ."}, "tip": {"zh": "热门老字号（如侨美、惠食佳、雅苑等）建议在17:30左右提前线上取号，减少排队。", "en": "Join the mobile queue online around 17:30 for popular heritage Cantonese restaurants to minimize waiting.", "vi": "Nên lấy số xếp hàng online từ khoảng 17:30 nếu chọn các nhà hàng Quảng Đông lâu đời nổi tiếng."}}]}, {"id": "day-2", "dayNumber": 2, "date": "2027-01-12", "weekday": {"zh": "周二", "en": "Tuesday", "vi": "Thứ Ba"}, "accent": "#8D6E52", "accentSoft": "#F4EFEA", "theme": {"zh": "西关早茶、东山洋房与二沙岛暮色", "en": "Morning Dim Sum, Dongshankou Villas & Ersha Dusk", "vi": "Dim Sum sáng, Đông Sơn Khẩu & Hoàng hôn Đảo Nhị Sa"}, "summary": {"zh": "一条从西向东的城市剖面：清晨在老西关喝早茶，午后漫游东山口红砖洋房与买手店，傍晚在二沙岛看城市天际线亮灯。", "en": "An eastbound cross-section of Guangzhou—from heritage Liwan yum cha to Dongshankou's red-brick villas and Ersha Island's open riverside skyline.", "vi": "Lát cắt thành phố từ Tây sang Đông: sáng uống trà điểm tâm ở Tây Quan, trưa khám phá biệt thự gạch đỏ Đông Sơn Khẩu, chiều ngắm đường chân trời ở đảo Nhị Sa."}, "stops": [{"id": "d2-s1", "time": "09:30 – 11:00", "category": "food", "svg": "yumcha-garden", "image": "", "lat": 23.1235, "lng": 113.2348, "title": {"zh": "老西关早茶（一盅两件）", "en": "Traditional Liwan Yum Cha", "vi": "Thưởng trà & Dim Sum sáng kiểu Lệ Loan"}, "desc": {"zh": "步行前往荔湾湖畔的泮溪酒家（岭南园林景致）或地道老茶楼，慢慢喝一壶普洱或寿眉，点几笼虾饺、红米肠、干蒸烧卖和陈皮红豆沙。", "en": "Walk to Panxi Garden Restaurant by Liwan Lake or a classic teahouse for unhurried pu'er tea, har gow, crispy red rice rolls, siu mai, and aged-peel red bean soup.", "vi": "Đi bộ đến trà lâu Phan Khê bên hồ Lệ Loan (không gian vườn Lĩnh Nam), nhâm nhi trà Phổ Nhĩ cùng há cảo tôm, bánh cuốn gạo đỏ, xíu mại và chè đậu đỏ trần bì."}, "tip": {"zh": "从永庆坊步行10–15分钟可达荔湾湖片区；工作日早上9:30刚好错开最早一批晨练高峰。", "en": "10–15 min walk from Yongqing Fang. Arriving around 09:30 on a Tuesday avoids the earliest rush.", "vi": "Đi bộ 10–15 phút từ Vĩnh Khánh Phường; đi lúc 9:30 ngày thường sẽ dễ chịu và ít đông hơn."}}, {"id": "d2-s2", "time": "11:30 – 15:00", "category": "design", "svg": "dongshan-villa", "image": "", "lat": 23.1238, "lng": 113.2952, "title": {"zh": "东山口红砖洋房、画廊与选物店", "en": "Dongshankou Red-Brick Villas & Design Spaces", "vi": "Biệt thự gạch đỏ Đông Sơn Khẩu & Không gian nghệ thuật"}, "desc": {"zh": "沿恤孤院路、培正路、庙前西街和瓦窑后街穿行。看民国清水红砖洋房与空间改造，逛独立买手店、小型艺术展（如逵园/春园一带），找间极简咖啡馆放空午后。", "en": "Explore Xuguyuan Rd, Peizheng Rd, and Miaoqian West St—preserved red-brick villas housing independent design boutiques, small contemporary galleries (Kui Yuan), and restrained minimalist cafés.", "vi": "Dạo qua phố Tuất Cô Viện, Bồi Chính và Miếu Tiền Tây—nơi các biệt thự gạch đỏ cổ nay trở thành cửa hàng thiết kế độc lập, phòng tranh nhỏ và quán cà phê tối giản."}, "tip": {"zh": "地铁1号线直达（黄沙 / 长寿路 → 东山口，约20分钟）。主街人多时可拐进培正路支巷，非常清静。", "en": "Direct Metro Line 1 (20 min). Duck into Peizheng Rd side lanes whenever the main street gets lively.", "vi": "Đi thẳng Metro Tuyến 1 (khoảng 20 phút). Có thể rẽ vào các con hẻm phố Bồi Chính để tận hưởng sự yên tĩnh."}}, {"id": "d2-s3", "time": "15:30 – 18:00", "category": "view", "svg": "ersha-skyline", "image": "", "lat": 23.1128, "lng": 113.3065, "title": {"zh": "二沙岛江岸草坪与建筑光影", "en": "Ersha Island Lawns & Dusk Skyline", "vi": "Đảo Nhị Sa & Đường chân trời lên đèn"}, "desc": {"zh": "在星海音乐厅白色现代立面与艺术公园开阔草坪散步，看冬日暖阳洒在江面，静待18:00前后广州塔与珠江新城天际线亮灯。", "en": "Stroll around Xinghai Concert Hall's crisp white geometry and the open riverside lawns as winter sun softens into dusk and Canton Tower lights up across the water.", "vi": "Tản bộ quanh kiến trúc trắng tối giản của Nhà hát Tinh Hải và bãi cỏ ven sông, chờ nắng chiều tắt dần và tháp Quảng Châu lên đèn phía bên kia sông."}, "tip": {"zh": "从东山口打车约10–15分钟直达二沙岛，比换乘公交更省心。", "en": "10–15 min taxi/Didi from Dongshankou—much smoother than transferring buses.", "vi": "Bắt taxi/Didi từ Đông Sơn Khẩu mất khoảng 10–15 phút, tiện hơn nhiều so với đổi xe buýt."}}, {"id": "d2-s4", "time": "18:30 – 21:30", "category": "music", "svg": "listening-bar", "image": "", "lat": 23.1195, "lng": 113.3245, "title": {"zh": "珠江新城晚餐 & 安静听音小酌", "en": "Dinner & Quiet Listening / Jazz Bar", "vi": "Bữa tối & Quán nhạc Jazz / Listening Bar"}, "desc": {"zh": "在珠江新城吃一顿精致顺德菜或当代粤菜；饭后穿过花城广场看城市夜景，或者选一家氛围克制的黑胶 Listening Bar / Jazz Bar 坐一会儿再返程。", "en": "Enjoy refined Shunde or contemporary Cantonese dining in Zhujiang New Town, walk through Huacheng Square, or unwind at an understated vinyl listening or jazz bar before heading back.", "vi": "Thưởng thức ẩm thực Thuận Đức hoặc Quảng Đông hiện đại ở Châu Giang Tân Thành, dạo quảng trường Hoa Thành hoặc ghé quán jazz/đĩa than yên tĩnh trước khi về."}, "tip": {"zh": "返程可坐地铁3/5号线转1号线，或直接打车回永庆坊（晚间打车约25分钟）。", "en": "Return via Metro (Line 3/5 to Line 1) or a ~25-min evening taxi straight back to Yongqing Fang.", "vi": "Về lại Vĩnh Khánh Phường bằng Metro (Tuyến 3/5 chuyển Tuyến 1) hoặc taxi buổi tối khoảng 25 phút."}}]}, {"id": "day-3", "dayNumber": 3, "date": "2027-01-13", "weekday": {"zh": "周三", "en": "Wednesday", "vi": "Thứ Tư"}, "accent": "#5E7568", "accentSoft": "#EEF3F0", "theme": {"zh": "岭南园林、白鹅潭当代艺术与从容返程", "en": "Lingnan Garden, Bai'etan Art Center & Easy Departure", "vi": "Vườn Lĩnh Nam, Bảo tàng Mỹ thuật Bạch Nga Đàm & Ra về"}, "summary": {"zh": "最后一天全程围绕永庆坊与一江之隔的白鹅潭展开：早上看克制静谧的岭南水榭，下午坐水上巴士过江看当代艺术大展，16:30取行李从容返程。", "en": "Staying tight around Yongqing Fang and Bai'etan across the water—Lingnan courtyard stillness in the morning, ferrying to contemporary art in the afternoon, and a stress-free luggage pickup.", "vi": "Ngày cuối gọn gàng quanh Vĩnh Khánh Phường và bờ sông đối diện: sáng thăm vườn Lĩnh Nam yên bình, chiều đi phà qua sông xem triển lãm đương đại rồi lấy hành lý ra về thảnh thơi."}, "stops": [{"id": "d3-s1", "time": "09:30 – 11:30", "category": "art", "svg": "opera-garden", "image": "", "lat": 23.1162, "lng": 113.2416, "title": {"zh": "粤剧艺术博物馆（周三开放）", "en": "Cantonese Opera Art Museum", "vi": "Bảo tàng Nghệ thuật Việt Kịch"}, "desc": {"zh": "紧邻永庆坊核心区，以广府园林为骨架，回廊、水榭、木雕与灰塑光影非常安静克制。清晨游客较少，顺路也能再走一遍安静的恩宁路。", "en": "Steps from Yongqing Fang—an understated Lingnan garden museum of water pavilions, covered corridors, and carved timberwork. Peaceful in the morning light.", "vi": "Ngay cạnh Vĩnh Khánh Phường với sân vườn Lĩnh Nam thanh lịch, hồ nước, hành lang mái cong và điêu khắc gỗ tinh tế. Rất yên bình vào buổi sáng."}, "tip": {"zh": "步行3–5分钟即达；免费参观，建议提前在「粤剧艺术博物馆」官方小程序预约。", "en": "3–5 min walk. Free admission; reserve a slot in advance via the official WeChat mini-program.", "vi": "Đi bộ 3–5 phút. Miễn phí vào cửa, nên đặt lịch trước trên mini-program WeChat chính thức."}}, {"id": "d3-s2", "time": "11:30 – 13:00", "category": "food", "svg": "roast-lunch", "image": "", "lat": 23.115, "lng": 113.2422, "title": {"zh": "退房寄存行李 & 西关地道午饭", "en": "Check-out, Luggage Drop & Xiguan Lunch", "vi": "Trả phòng, gửi hành lý & Ăn trưa Tây Quan"}, "desc": {"zh": "回住处退房并将行李寄存在前台，在附近轻松吃一顿焦香瓦煲饭（煲仔饭）或广式烧腊双拼，不赶时间。", "en": "Check out and store suitcases at reception, then enjoy an unhurried lunch of crispy-bottomed claypot rice or Cantonese roast meats nearby.", "vi": "Trả phòng và gửi vali tại lễ tân, sau đó ăn trưa nhẹ nhàng với cơm niêu đất cháy giòn hoặc cơm thịt quay Quảng Đông gần đó."}, "tip": {"zh": "下午景点就在对岸，取行李完全不绕路，轻松零负担。", "en": "Afternoon stops are directly across the river—zero backtracking when picking up bags.", "vi": "Điểm tham quan buổi chiều ngay bên kia sông nên quay lại lấy hành lý cực kỳ thuận đường."}}, {"id": "d3-s3", "time": "13:30 – 16:00", "category": "art", "svg": "baietan-museum", "image": "", "lat": 23.1035, "lng": 113.2372, "title": {"zh": "白鹅潭大湾区艺术中心（广东美术馆新馆）", "en": "Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Trung tâm Nghệ thuật Bạch Nga Đàm (Bảo tàng Mỹ thuật)"}, "desc": {"zh": "纯白流线型现代建筑体量与临江巨幅落地窗，视野直面三江交汇。常设高水准现当代艺术、建筑与设计展览，空间尺度开阔宁静，非常适合作为整趟旅程的收尾。", "en": "Sweeping minimalist white architectural volumes with panoramic glass overlooking the three-river confluence. Houses curated contemporary art and design exhibitions—a calm, inspiring finale.", "vi": "Công trình kiến trúc trắng tối giản với khung kính lớn hướng ra ngã ba sông Châu Giang. Nơi trưng bày các triển lãm nghệ thuật đương đại và thiết kế tinh tế—cái kết thật đẹp cho chuyến đi."}, "tip": {"zh": "推荐从「黄沙码头」乘水上巴士 S2/过江轮渡约5分钟直达芳村，体验感极佳；也可打车或地铁1号线至芳村站。请提前在官方小程序免费预约门票。", "en": "Take the 5-min river ferry from Huangsha Pier to Fangcun for a lovely crossing (or taxi / Line 1 to Fangcun). Book free tickets online in advance.", "vi": "Nên đi phà sông từ bến Hoàng Sa sang Phương Thôn (chỉ 5 phút) rất thú vị, hoặc đi taxi/Metro Tuyến 1. Nhớ đặt vé miễn phí trước qua WeChat."}}, {"id": "d3-s4", "time": "16:15 – 17:00+", "category": "transit", "svg": "departure-pastry", "image": "", "lat": 23.1156, "lng": 113.2408, "title": {"zh": "买手信 → 回永庆坊取行李返程", "en": "Local Pastries, Luggage Pickup & Departure", "vi": "Mua bánh đặc sản, lấy hành lý & Khởi hành"}, "desc": {"zh": "过江回到永庆坊片区，顺路买点广式老婆饼、鸡仔饼或核桃酥做手信；约16:30取上行李，从容前往车站或机场。", "en": "Cross back to Yongqing Fang, pick up classic Cantonese pastries (wife cakes, walnut cookies), collect your bags around 16:30, and head smoothly to your train or flight.", "vi": "Quay lại khu Vĩnh Khánh Phường, mua ít bánh đặc sản Quảng Đông (bánh phu thê, bánh quy óc chó), lấy hành lý khoảng 16:30 và di chuyển ra ga hoặc sân bay."}, "tip": {"zh": "至「广州南站」：地铁约45分钟 / 打车约35分钟；至「白云机场」：地铁约60分钟（若乘飞机请按起飞时间提前预留值机缓冲）。", "en": "To Guangzhou South Station: ~45 min metro / ~35 min taxi. To Baiyun Airport: ~60 min metro (leave extra check-in buffer for flights).", "vi": "Ra Ga Nam Quảng Châu: ~45 phút metro / ~35 phút taxi. Ra Sân bay Bạch Vân: ~60 phút metro (nhớ trừ hao thời gian làm thủ tục bay)."}}]}], "checklist": [{"id": "c1", "done": false, "zh": "预约周三「白鹅潭大湾区艺术中心（广东美术馆）」免费门票", "en": "Reserve Wednesday free entry for Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Đặt vé miễn phí Thứ Tư cho Trung tâm Nghệ thuật Bạch Nga Đàm"}, {"id": "c2", "done": false, "zh": "预约周三「粤剧艺术博物馆」免费入园时段", "en": "Reserve Wednesday slot for Cantonese Opera Art Museum", "vi": "Đặt lịch Thứ Tư cho Bảo tàng Nghệ thuật Việt Kịch"}, {"id": "c3", "done": false, "zh": "确认永庆坊周边住宿入住与周三退房寄存行李时间", "en": "Confirm check-in and Wednesday luggage storage with Yongqing Fang stay", "vi": "Xác nhận giờ nhận phòng và gửi hành lý Thứ Tư với nơi ở gần Vĩnh Khánh Phường"}, {"id": "c4", "done": false, "zh": "准备1月广州叠穿衣物（白天气温约15–20°C，早晚江边微凉）", "en": "Pack light layers for January (15–20°C daytime, breezy by the river at night)", "vi": "Chuẩn bị áo khoác nhẹ cho tháng 1 (ban ngày 15–20°C, tối ven sông hơi lạnh)"}, {"id": "c5", "done": false, "zh": "开通羊城通 / 微信或支付宝广州地铁与水上巴士乘车码", "en": "Activate Guangzhou Metro & River Ferry QR transit pass (WeChat / Alipay)", "vi": "Kích hoạt mã QR đi Metro & phà sông Quảng Châu trên WeChat / Alipay"}, {"id": "c6", "done": false, "zh": "带上相机与备用电池/胶卷（永庆坊午后、沙面蓝调、白鹅潭极佳）", "en": "Pack camera, extra battery / film (great light at Yongqing Fang, Shamian & Bai'etan)", "vi": "Mang máy ảnh, pin dự phòng / cuộn phim (ánh sáng rất đẹp ở Vĩnh Khánh Phường, Sa Diện & Bạch Nga Đàm)"}], "notes": {"zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。点击右上角「编辑模式」可直接修改任意站点或笔记，完成后点「下载 itinerary.json」覆盖上传到 GitHub 仓库，网页就会对所有人同步更新。", "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Toggle Edit Mode at top-right to update any stop or note, then click Download itinerary.json and commit it to GitHub to sync for everyone.", "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm hay ho tại đây. Bật Chế độ Chỉnh sửa ở góc trên phải để sửa lịch trình, sau đó tải tệp itinerary.json và đẩy lên GitHub để đồng bộ cho cả hai."}};
+    const STORAGE_KEY = 'gz_trip_2027_draft_v1';
+
+    let tripData = null;
+    let repoDataSnapshot = null;
+    let editMode = false;
+    let activeEditRef = null; // { dayIndex, stopIndex } or { dayIndex, isNew: true }
+    let miniMap = null;
+    let fullMap = null;
+    let miniLayerGroup = null;
+    let fullLayerGroup = null;
+    let fullMapFilter = 'all';
+
+    // Bespoke minimalist editorial architectural SVGs
+    const SVGS = {
+      'xiguan-noodle': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#EFECE5"/>
+          <rect x="34" y="24" width="252" height="172" rx="4" fill="#F8F6F1" stroke="#D7D0C4" stroke-width="1.5"/>
+          <!-- Manchuria stained window lattice -->
+          <rect x="52" y="40" width="90" height="104" fill="#E9EFEF" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="97" y1="40" x2="97" y2="144" stroke="${accent}" stroke-width="1"/>
+          <line x1="52" y1="75" x2="142" y2="75" stroke="${accent}" stroke-width="1"/>
+          <line x1="52" y1="110" x2="142" y2="110" stroke="${accent}" stroke-width="1"/>
+          <rect x="70" y="55" width="54" height="74" fill="#D5E1E5" fill-opacity="0.55" stroke="${accent}" stroke-width="1"/>
+          <!-- Bowl & chopsticks -->
+          <path d="M174 128 C174 162, 254 162, 254 128 Z" fill="#FFFFFF" stroke="#23221F" stroke-width="1.5"/>
+          <line x1="168" y1="128" x2="260" y2="128" stroke="#23221F" stroke-width="1.5"/>
+          <rect x="198" y="154" width="32" height="6" rx="2" fill="#FFFFFF" stroke="#23221F" stroke-width="1.2"/>
+          <line x1="196" y1="90" x2="264" y2="118" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="202" y1="82" x2="268" y2="112" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M196 116 Q201 106 196 98" fill="none" stroke="#9B958B" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M214 114 Q219 102 214 92" fill="none" stroke="#9B958B" stroke-width="1.2" stroke-linecap="round"/>
+          <text x="52" y="176" font-family="Sora, sans-serif" font-size="10" fill="#8A857B" letter-spacing="1.5">XIGUAN · ENNING RD</text>
+        </svg>`,
+      'yongqing-bridge': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#ECEAE3"/>
+          <!-- Soft sun -->
+          <circle cx="242" cy="58" r="24" fill="#E3DACB"/>
+          <!-- Canal water -->
+          <rect x="0" y="148" width="320" height="72" fill="#DFE6E8"/>
+          <!-- Moon bridge arch + reflection -->
+          <path d="M56 148 Q160 66 264 148" fill="none" stroke="#23221F" stroke-width="2"/>
+          <path d="M98 148 A62 62 0 0 1 222 148" fill="#EFECE5" stroke="${accent}" stroke-width="1.6"/>
+          <path d="M98 148 A62 42 0 0 0 222 148" fill="none" stroke="${accent}" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>
+          <!-- Arcade rooftops -->
+          <path d="M16 148 L16 96 L48 80 L80 96 L80 148" fill="#F8F6F1" stroke="#23221F" stroke-width="1.3"/>
+          <rect x="30" y="106" width="12" height="18" fill="${accent}" opacity="0.25"/>
+          <rect x="52" y="106" width="12" height="18" fill="${accent}" opacity="0.25"/>
+          <line x1="70" y1="176" x2="145" y2="176" stroke="${accent}" stroke-width="1" opacity="0.4"/>
+          <line x1="175" y1="190" x2="255" y2="190" stroke="${accent}" stroke-width="1" opacity="0.4"/>
+          <text x="20" y="204" font-family="Sora, sans-serif" font-size="10" fill="#6F7D84" letter-spacing="1.5">YONGQING FANG · CANAL</text>
+        </svg>`,
+      'shamian-banyan': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#E7E6E0"/>
+          <!-- Dusk sky band -->
+          <rect x="0" y="0" width="320" height="126" fill="#DCE3E8"/>
+          <rect x="0" y="90" width="320" height="44" fill="#E9DFD2" opacity="0.65"/>
+          <!-- Neoclassical veranda -->
+          <rect x="44" y="68" width="166" height="96" fill="#F8F6F1" stroke="#23221F" stroke-width="1.4"/>
+          <path d="M62 164 L62 114 A18 18 0 0 1 98 114 L98 164" fill="none" stroke="${accent}" stroke-width="1.4"/>
+          <path d="M110 164 L110 114 A18 18 0 0 1 146 114 L146 164" fill="none" stroke="${accent}" stroke-width="1.4"/>
+          <path d="M158 164 L158 114 A18 18 0 0 1 194 114 L194 164" fill="none" stroke="${accent}" stroke-width="1.4"/>
+          <line x1="38" y1="68" x2="216" y2="68" stroke="#23221F" stroke-width="2"/>
+          <!-- Banyan canopy -->
+          <circle cx="246" cy="96" r="40" fill="#6E8275" opacity="0.32"/>
+          <circle cx="274" cy="112" r="30" fill="#5E7568" opacity="0.28"/>
+          <line x1="254" y1="112" x2="254" y2="168" stroke="#5C5952" stroke-width="2.5"/>
+          <line x1="238" y1="116" x2="238" y2="164" stroke="#5C5952" stroke-width="0.9" opacity="0.5"/>
+          <line x1="268" y1="120" x2="268" y2="164" stroke="#5C5952" stroke-width="0.9" opacity="0.5"/>
+          <rect x="0" y="164" width="320" height="56" fill="#D5DEE2"/>
+          <text x="20" y="202" font-family="Sora, sans-serif" font-size="10" fill="#52646E" letter-spacing="1.5">SHAMIAN ISLAND · BLUE HOUR</text>
+        </svg>`,
+      'claypot-dinner': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#EFECE5"/>
+          <!-- Warm lantern glow -->
+          <circle cx="88" cy="68" r="28" fill="#E8DCC8"/>
+          <line x1="88" y1="0" x2="88" y2="40" stroke="#8D6E52" stroke-width="1.2"/>
+          <!-- Claypot -->
+          <ellipse cx="182" cy="136" rx="58" ry="15" fill="#F8F6F1" stroke="#23221F" stroke-width="1.5"/>
+          <path d="M124 136 C124 176, 240 176, 240 136" fill="#D9CEC0" stroke="#23221F" stroke-width="1.5"/>
+          <path d="M140 128 C148 104, 216 104, 224 128" fill="#EFE8DC" stroke="${accent}" stroke-width="1.4"/>
+          <circle cx="182" cy="106" r="6" fill="#FFFFFF" stroke="#23221F" stroke-width="1.3"/>
+          <path d="M168 92 Q174 80 168 70" fill="none" stroke="#8A857B" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M196 90 Q202 78 196 68" fill="none" stroke="#8A857B" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="36" y1="176" x2="284" y2="176" stroke="#D2CBBF" stroke-width="1.2"/>
+          <text x="36" y="200" font-family="Sora, sans-serif" font-size="10" fill="#7D766B" letter-spacing="1.5">CANTONESE DINNER · RIVERSIDE</text>
+        </svg>`,
+      'yumcha-garden': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#F2EFE8"/>
+          <!-- Bamboo steamer -->
+          <ellipse cx="118" cy="108" rx="50" ry="14" fill="#EFE6D6" stroke="#23221F" stroke-width="1.4"/>
+          <path d="M68 108 L68 148 A50 14 0 0 0 168 148 L168 108" fill="#E6D9C3" stroke="#23221F" stroke-width="1.4"/>
+          <ellipse cx="118" cy="130" rx="50" ry="11" fill="none" stroke="${accent}" stroke-width="1"/>
+          <!-- Teapot -->
+          <circle cx="222" cy="132" r="28" fill="#F8F6F1" stroke="#23221F" stroke-width="1.4"/>
+          <path d="M248 122 C266 116, 266 146, 248 142" fill="none" stroke="#23221F" stroke-width="1.4"/>
+          <path d="M196 126 L180 116" stroke="#23221F" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="222" cy="104" rx="14" ry="5" fill="${accent}" opacity="0.35" stroke="#23221F" stroke-width="1.2"/>
+          <!-- Delicate window circle behind -->
+          <circle cx="172" cy="68" r="40" fill="none" stroke="#D5CCB9" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text x="26" y="198" font-family="Sora, sans-serif" font-size="10" fill="#8A7663" letter-spacing="1.5">LIWAN · MORNING YUM CHA</text>
+        </svg>`,
+      'dongshan-villa': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#F1ECE6"/>
+          <!-- Red-brick muted facade -->
+          <rect x="64" y="42" width="192" height="134" fill="#C9A894" fill-opacity="0.35" stroke="#23221F" stroke-width="1.5"/>
+          <line x1="64" y1="84" x2="256" y2="84" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="64" y1="126" x2="256" y2="126" stroke="${accent}" stroke-width="1.2"/>
+          <!-- Arched balcony windows -->
+          <path d="M88 126 L88 98 A14 14 0 0 1 116 98 L116 126 Z" fill="#F8F6F1" stroke="#23221F" stroke-width="1.2"/>
+          <path d="M146 126 L146 98 A14 14 0 0 1 174 98 L174 126 Z" fill="#F8F6F1" stroke="#23221F" stroke-width="1.2"/>
+          <path d="M204 126 L204 98 A14 14 0 0 1 232 98 L232 126 Z" fill="#F8F6F1" stroke="#23221F" stroke-width="1.2"/>
+          <!-- Geometric roofline -->
+          <polygon points="56,42 160,22 264,42" fill="#F8F6F1" stroke="#23221F" stroke-width="1.4"/>
+          <!-- Door -->
+          <rect x="148" y="140" width="24" height="36" fill="${accent}" opacity="0.45" stroke="#23221F" stroke-width="1.2"/>
+          <text x="26" y="202" font-family="Sora, sans-serif" font-size="10" fill="#8D6E52" letter-spacing="1.5">DONGSHANKOU · RED BRICK</text>
+        </svg>`,
+      'ersha-skyline': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#ECEAE5"/>
+          <rect x="0" y="0" width="320" height="136" fill="#E3E6EA"/>
+          <circle cx="84" cy="56" r="18" fill="#EBD8BE"/>
+          <!-- Canton Tower silhouette -->
+          <path d="M222 146 Q234 94 226 42 M242 146 Q230 94 238 42" fill="none" stroke="#23221F" stroke-width="1.5"/>
+          <line x1="232" y1="20" x2="232" y2="42" stroke="#23221F" stroke-width="1.4"/>
+          <line x1="224" y1="68" x2="240" y2="68" stroke="${accent}" stroke-width="1"/>
+          <line x1="227" y1="98" x2="237" y2="98" stroke="${accent}" stroke-width="1"/>
+          <!-- Xinghai angular white roof -->
+          <polygon points="28,146 68,108 142,126 142,146" fill="#FFFFFF" stroke="#23221F" stroke-width="1.4"/>
+          <polygon points="88,146 130,118 176,136 176,146" fill="#F4F2EC" stroke="#23221F" stroke-width="1.2"/>
+          <!-- Lawn & water -->
+          <rect x="0" y="146" width="320" height="24" fill="#D5DFD8"/>
+          <rect x="0" y="170" width="320" height="50" fill="#D8E0E4"/>
+          <text x="22" y="202" font-family="Sora, sans-serif" font-size="10" fill="#5D676D" letter-spacing="1.5">ERSHA ISLAND · DUSK</text>
+        </svg>`,
+      'listening-bar': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#E8E5DE"/>
+          <!-- Vinyl turntable minimalism -->
+          <rect x="52" y="40" width="216" height="136" rx="8" fill="#F8F6F1" stroke="#23221F" stroke-width="1.5"/>
+          <circle cx="136" cy="108" r="48" fill="#2B2A27"/>
+          <circle cx="136" cy="108" r="36" fill="none" stroke="#4D4B45" stroke-width="0.9"/>
+          <circle cx="136" cy="108" r="24" fill="none" stroke="#4D4B45" stroke-width="0.9"/>
+          <circle cx="136" cy="108" r="14" fill="${accent}"/>
+          <circle cx="136" cy="108" r="3" fill="#F8F6F1"/>
+          <!-- Tonearm -->
+          <circle cx="228" cy="68" r="10" fill="#E4DFD5" stroke="#23221F" stroke-width="1.3"/>
+          <line x1="226" y1="76" x2="186" y2="128" stroke="#23221F" stroke-width="2" stroke-linecap="round"/>
+          <rect x="216" y="146" width="30" height="10" rx="5" fill="#E4DFD5"/>
+          <text x="52" y="200" font-family="Sora, sans-serif" font-size="10" fill="#766F66" letter-spacing="1.5">ZHUJIANG · LISTENING NIGHT</text>
+        </svg>`,
+      'opera-garden': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#EDF0EC"/>
+          <!-- Lingnan water pavilion -->
+          <path d="M58 106 Q160 66 262 106" fill="#F8F6F1" stroke="#23221F" stroke-width="1.6"/>
+          <path d="M84 86 Q160 56 236 86" fill="#DCE4DE" stroke="${accent}" stroke-width="1.3"/>
+          <line x1="94" y1="106" x2="94" y2="152" stroke="#23221F" stroke-width="1.6"/>
+          <line x1="226" y1="106" x2="226" y2="152" stroke="#23221F" stroke-width="1.6"/>
+          <line x1="138" y1="106" x2="138" y2="152" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="182" y1="106" x2="182" y2="152" stroke="${accent}" stroke-width="1.2"/>
+          <!-- Water reflection -->
+          <rect x="0" y="152" width="320" height="68" fill="#DCE5E1"/>
+          <line x1="88" y1="168" x2="232" y2="168" stroke="${accent}" stroke-width="1" opacity="0.5"/>
+          <line x1="112" y1="180" x2="208" y2="180" stroke="${accent}" stroke-width="1" opacity="0.35"/>
+          <text x="22" y="204" font-family="Sora, sans-serif" font-size="10" fill="#52675B" letter-spacing="1.5">CANTONESE OPERA MUSEUM</text>
+        </svg>`,
+      'roast-lunch': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#F1EFE8"/>
+          <!-- Minimalist claypot & tea cup -->
+          <circle cx="132" cy="112" r="46" fill="#F8F6F1" stroke="#23221F" stroke-width="1.5"/>
+          <circle cx="132" cy="112" r="34" fill="#ECE5D8" stroke="${accent}" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="122" cy="106" r="7" fill="${accent}" opacity="0.4"/>
+          <circle cx="144" cy="116" r="9" fill="#8D6E52" opacity="0.35"/>
+          <circle cx="228" cy="126" r="22" fill="#F8F6F1" stroke="#23221F" stroke-width="1.4"/>
+          <circle cx="228" cy="126" r="14" fill="#D9E2DC"/>
+          <line x1="196" y1="74" x2="262" y2="74" stroke="#23221F" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="196" y1="82" x2="262" y2="82" stroke="#23221F" stroke-width="1.4" stroke-linecap="round"/>
+          <text x="26" y="200" font-family="Sora, sans-serif" font-size="10" fill="#6F746C" letter-spacing="1.5">XIGUAN · CLAYPOT LUNCH</text>
+        </svg>`,
+      'baietan-museum': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#EBF0EE"/>
+          <!-- Minimalist pure white architectural wave -->
+          <path d="M24 148 L24 94 C78 72, 148 76, 206 96 C244 108, 276 92, 296 82 L296 148 Z" fill="#FFFFFF" stroke="#23221F" stroke-width="1.5"/>
+          <!-- Panoramic glass ribbon window -->
+          <path d="M44 114 C98 98, 162 102, 212 116 C244 124, 266 116, 280 110 L280 132 L44 132 Z" fill="#D4E1E3" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="104" y1="106" x2="104" y2="132" stroke="#FFFFFF" stroke-width="1.2"/>
+          <line x1="164" y1="106" x2="164" y2="132" stroke="#FFFFFF" stroke-width="1.2"/>
+          <line x1="224" y1="114" x2="224" y2="132" stroke="#FFFFFF" stroke-width="1.2"/>
+          <!-- Three-river confluence -->
+          <rect x="0" y="148" width="320" height="72" fill="#D5E0E2"/>
+          <path d="M36 172 Q160 162 284 176" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.7"/>
+          <text x="24" y="204" font-family="Sora, sans-serif" font-size="10" fill="#4E655A" letter-spacing="1.5">BAI'ETAN · ART CENTER</text>
+        </svg>`,
+      'departure-pastry': (accent) => `
+        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="220" fill="#F1EFE9"/>
+          <!-- Gift pastry box & minimalist suitcase -->
+          <rect x="64" y="88" width="96" height="74" rx="4" fill="#F8F6F1" stroke="#23221F" stroke-width="1.4"/>
+          <line x1="112" y1="88" x2="112" y2="162" stroke="${accent}" stroke-width="2"/>
+          <line x1="64" y1="125" x2="160" y2="125" stroke="${accent}" stroke-width="2"/>
+          <rect x="190" y="70" width="66" height="92" rx="10" fill="#E6E1D7" stroke="#23221F" stroke-width="1.5"/>
+          <path d="M210 70 L210 52 L236 52 L236 70" fill="none" stroke="#23221F" stroke-width="1.5"/>
+          <line x1="208" y1="90" x2="208" y2="144" stroke="#9B958B" stroke-width="1.2"/>
+          <line x1="238" y1="90" x2="238" y2="144" stroke="#9B958B" stroke-width="1.2"/>
+          <text x="26" y="200" font-family="Sora, sans-serif" font-size="10" fill="#68736A" letter-spacing="1.5">SOUVENIRS &amp; DEPARTURE · 17:00+</text>
+        </svg>`
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function saveDraftToLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tripData));
+        updateSyncIndicator('local');
+      } catch (e) {}
+    }
+
+    function updateSyncIndicator(mode) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (mode === 'repo') {
+        dot.className = 'sync-dot';
+        label.textContent = 'Synced · itinerary.json';
+      } else if (mode === 'local') {
+        dot.className = 'sync-dot local';
+        label.textContent = '本地草稿未导出 · Local draft (export JSON to sync)';
+      } else {
+        dot.className = 'sync-dot';
+        label.textContent = 'Offline / Embedded copy';
+      }
+    }
+
+    async function loadInitialData() {
+      let fetched = null;
+      try {
+        const res = await fetch('./itinerary.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          fetched = await res.json();
+        }
+      } catch (e) {
+        // file:// or offline fallback
+      }
+      repoDataSnapshot = JSON.parse(JSON.stringify(fetched || FALLBACK_DATA));
+
+      const savedDraft = localStorage.getItem(STORAGE_KEY);
+      if (savedDraft) {
+        try {
+          tripData = JSON.parse(savedDraft);
+          updateSyncIndicator('local');
+        } catch (e) {
+          tripData = JSON.parse(JSON.stringify(repoDataSnapshot));
+          updateSyncIndicator(fetched ? 'repo' : 'embedded');
+        }
+      } else {
+        tripData = JSON.parse(JSON.stringify(repoDataSnapshot));
+        updateSyncIndicator(fetched ? 'repo' : 'embedded');
+      }
+
+      renderAll();
+    }
+
+    function renderHero() {
+      const m = tripData.meta;
+      document.getElementById('hero-section').innerHTML = `
+        <div class="hero-eyebrow">
+          <span>${escapeHtml(m.dates)}</span>
+          <span>·</span>
+          <span class="lang-zh">${escapeHtml(m.duration.zh)}</span>
+          <span class="lang-en">${escapeHtml(m.duration.en)}</span>
+          <span class="lang-vi">${escapeHtml(m.duration.vi)}</span>
+        </div>
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title-zh lang-zh">${escapeHtml(m.title.zh)}</h1>
+            <div class="hero-title-en lang-en">${escapeHtml(m.title.en)}</div>
+            <div class="hero-title-vi lang-vi">${escapeHtml(m.title.vi)}</div>
+            <div class="hero-sub">
+              <div class="lang-zh">${escapeHtml(m.subtitle.zh)}</div>
+              <div class="lang-en">${escapeHtml(m.subtitle.en)}</div>
+              <div class="lang-vi">${escapeHtml(m.subtitle.vi)}</div>
+            </div>
+          </div>
+          <div class="base-card">
+            <div class="base-label">◆ BASE · 住宿据点</div>
+            <div class="base-name lang-zh">${escapeHtml(m.base.name.zh)}</div>
+            <div class="base-name lang-en" style="font-size:13px; color:var(--ink-secondary); font-weight:500;">${escapeHtml(m.base.name.en)}</div>
+            <div class="base-name lang-vi" style="font-size:12.5px; color:var(--ink-muted); font-weight:400;">${escapeHtml(m.base.name.vi)}</div>
+            <div class="base-note">
+              <div class="lang-zh">${escapeHtml(m.base.note.zh)}</div>
+              <div class="lang-en">${escapeHtml(m.base.note.en)}</div>
+              <div class="lang-vi">${escapeHtml(m.base.note.vi)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="planner-callout">
+          <div class="lang-zh">${escapeHtml(m.plannerNote.zh)}</div>
+          <div class="lang-en" style="margin-top:4px;">${escapeHtml(m.plannerNote.en)}</div>
+          <div class="lang-vi" style="margin-top:4px; color:var(--ink-muted);">${escapeHtml(m.plannerNote.vi)}</div>
+        </div>
+      `;
+    }
+
+    function renderDays() {
+      const container = document.getElementById('days-container');
+      container.innerHTML = tripData.days.map((day, dIdx) => `
+        <section class="day-section" id="${escapeHtml(day.id)}">
+          <div class="day-header">
+            <div>
+              <div class="day-pill" style="background:${day.accentSoft}; color:${day.accent};">
+                <span>DAY 0${day.dayNumber}</span>
+                <span>·</span>
+                <span>${escapeHtml(day.date)}</span>
+                <span class="lang-zh">(${escapeHtml(day.weekday.zh)})</span>
+                <span class="lang-en">(${escapeHtml(day.weekday.en)})</span>
+                <span class="lang-vi">(${escapeHtml(day.weekday.vi)})</span>
+              </div>
+              <h2 class="day-theme lang-zh">${escapeHtml(day.theme.zh)}</h2>
+              <div class="day-theme-sub lang-en">${escapeHtml(day.theme.en)}</div>
+              <div class="day-theme-sub lang-vi" style="color:var(--ink-muted); font-size:13px;">${escapeHtml(day.theme.vi)}</div>
+              <div class="day-summary">
+                <div class="lang-zh">${escapeHtml(day.summary.zh)}</div>
+                <div class="lang-en" style="margin-top:3px;">${escapeHtml(day.summary.en)}</div>
+                <div class="lang-vi" style="margin-top:3px; color:var(--ink-muted);">${escapeHtml(day.summary.vi)}</div>
+              </div>
+            </div>
+            ${editMode ? `<button class="btn" onclick="openAddStop(${dIdx})">+ 添加站点 · Add Stop</button>` : ''}
+          </div>
+
+          <div class="stops-grid">
+            ${day.stops.map((stop, sIdx) => {
+              const svgFn = SVGS[stop.svg] || SVGS['yongqing-bridge'];
+              const visualHtml = stop.image && stop.image.trim()
+                ? `<img src="${escapeHtml(stop.image.trim())}" alt="${escapeHtml(stop.title.en)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${svgFn(day.accent)}</div>`
+                : svgFn(day.accent);
+
+              return `
+                <article class="stop-card" id="card-${escapeHtml(stop.id)}">
+                  <div class="stop-visual">
+                    ${visualHtml}
+                    <div class="stop-index-badge" style="background:${day.accent};">${sIdx + 1}</div>
+                  </div>
+                  <div class="stop-body">
+                    <div>
+                      <div class="stop-meta-row">
+                        <span class="stop-time" style="color:${day.accent};">${escapeHtml(stop.time)}</span>
+                        <div class="stop-actions">
+                          <button class="chip-btn" onclick="focusOnMap(${dIdx}, ${sIdx})">地图 · Map</button>
+                          ${editMode ? `
+                            <button class="chip-btn" onclick="openEditStop(${dIdx}, ${sIdx})">编辑</button>
+                            ${sIdx > 0 ? `<button class="chip-btn" onclick="moveStop(${dIdx}, ${sIdx}, -1)" title="上移">↑</button>` : ''}
+                            ${sIdx < day.stops.length - 1 ? `<button class="chip-btn" onclick="moveStop(${dIdx}, ${sIdx}, 1)" title="下移">↓</button>` : ''}
+                            <button class="chip-btn" onclick="deleteStop(${dIdx}, ${sIdx})">删除</button>
+                          ` : ''}
+                        </div>
+                      </div>
+
+                      <div class="trilingual-block" style="margin-top:10px;">
+                        <div class="lang-item lang-zh">
+                          <h3 class="stop-title-zh">${escapeHtml(stop.title.zh)}</h3>
+                          <p class="stop-desc-zh">${escapeHtml(stop.desc.zh)}</p>
+                        </div>
+                        <div class="lang-item lang-en">
+                          <div class="stop-title-en"><span class="lang-tag">EN</span>${escapeHtml(stop.title.en)}</div>
+                          <p class="stop-desc-en">${escapeHtml(stop.desc.en)}</p>
+                        </div>
+                        <div class="lang-item lang-vi">
+                          <div class="stop-title-vi"><span class="lang-tag">VI</span>${escapeHtml(stop.title.vi)}</div>
+                          <p class="stop-desc-vi">${escapeHtml(stop.desc.vi)}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="stop-tip">
+                      <span class="stop-tip-label">Transit &amp; Tip · 交通与贴士</span>
+                      <div class="lang-zh">${escapeHtml(stop.tip.zh)}</div>
+                      <div class="lang-en">${escapeHtml(stop.tip.en)}</div>
+                      <div class="lang-vi" style="color:var(--ink-muted);">${escapeHtml(stop.tip.vi)}</div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function renderChecklistAndNotes() {
+      const list = document.getElementById('checklist-container');
+      list.innerHTML = tripData.checklist.map((item, idx) => `
+        <li class="check-item ${item.done ? 'done' : ''}" onclick="toggleCheck(${idx}, event)">
+          <input type="checkbox" class="check-box" ${item.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck(${idx});" />
+          <div class="check-text">
+            <span class="lang-zh">${escapeHtml(item.zh)}</span>
+            <span class="lang-en" style="font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(item.en)}</span>
+            <span class="lang-vi" style="font-size:12px; color:var(--ink-muted);">${escapeHtml(item.vi)}</span>
+          </div>
+          ${editMode ? `<button class="chip-btn" onclick="event.stopPropagation(); deleteCheck(${idx});">×</button>` : ''}
+        </li>
+      `).join('');
+
+      const nZh = document.getElementById('note-zh');
+      const nEn = document.getElementById('note-en');
+      const nVi = document.getElementById('note-vi');
+      nZh.value = tripData.notes.zh || '';
+      nEn.value = tripData.notes.en || '';
+      nVi.value = tripData.notes.vi || '';
+    }
+
+    function initMaps() {
+      if (typeof L === 'undefined') {
+        document.getElementById('mini-map').innerHTML = '<div style="padding:40px;text-align:center;color:#8A857B;font-size:13px;">Map tiles require an internet connection.</div>';
+        return;
+      }
+
+      if (!miniMap) {
+        miniMap = L.map('mini-map', { scrollWheelZoom: false, attributionControl: false }).setView([23.116, 113.268], 12);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(miniMap);
+        miniLayerGroup = L.layerGroup().addTo(miniMap);
+      }
+
+      if (!fullMap) {
+        fullMap = L.map('full-map', { scrollWheelZoom: true }).setView([23.116, 113.268], 13);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(fullMap);
+        fullLayerGroup = L.layerGroup().addTo(fullMap);
+      }
+
+      drawMapLayers(miniMap, miniLayerGroup, 'all');
+      drawMapLayers(fullMap, fullLayerGroup, fullMapFilter);
+    }
+
+    function drawMapLayers(mapObj, layerGroup, filterDayIdx) {
+      if (!mapObj || !layerGroup) return;
+      layerGroup.clearLayers();
+      const bounds = [];
+
+      // Base marker
+      const base = tripData.meta.base;
+      const baseIcon = L.divIcon({
+        className: '',
+        html: '<div class="base-pin"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      L.marker([base.lat, base.lng], { icon: baseIcon })
+        .bindPopup(`<strong>◆ ${escapeHtml(base.name.zh)}</strong><br/>${escapeHtml(base.name.en)}`)
+        .addTo(layerGroup);
+      bounds.push([base.lat, base.lng]);
+
+      tripData.days.forEach((day, dIdx) => {
+        if (filterDayIdx !== 'all' && Number(filterDayIdx) !== dIdx) return;
+        const coords = [];
+        day.stops.forEach((stop, sIdx) => {
+          if (typeof stop.lat !== 'number' || typeof stop.lng !== 'number') return;
+          coords.push([stop.lat, stop.lng]);
+          bounds.push([stop.lat, stop.lng]);
+
+          const pinIcon = L.divIcon({
+            className: '',
+            html: `<div class="custom-pin" style="width:24px;height:24px;background:${day.accent};">${sIdx + 1}</div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+
+          const popupHtml = `
+            <div style="font-family:Sora,Noto Sans SC,sans-serif;min-width:180px;">
+              <div style="font-size:11px;font-weight:600;color:${day.accent};">DAY ${day.dayNumber} · ${escapeHtml(stop.time)}</div>
+              <div style="font-size:13px;font-weight:600;margin-top:3px;">${escapeHtml(stop.title.zh)}</div>
+              <div style="font-size:11.5px;color:#5C5952;">${escapeHtml(stop.title.en)}</div>
+              <div style="font-size:11px;color:#8A857B;">${escapeHtml(stop.title.vi)}</div>
+            </div>
+          `;
+          L.marker([stop.lat, stop.lng], { icon: pinIcon }).bindPopup(popupHtml).addTo(layerGroup);
+        });
+
+        if (coords.length > 1) {
+          L.polyline(coords, {
+            color: day.accent,
+            weight: 2.2,
+            opacity: 0.72,
+            dashArray: '5, 6'
+          }).addTo(layerGroup);
+        }
+      });
+
+      if (bounds.length > 0) {
+        mapObj.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
+      }
+    }
+
+    function renderAll() {
+      renderHero();
+      renderDays();
+      renderChecklistAndNotes();
+      initMaps();
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+      if (tabName === 'map' && fullMap) {
+        setTimeout(() => {
+          fullMap.invalidateSize();
+          drawMapLayers(fullMap, fullLayerGroup, fullMapFilter);
+        }, 120);
+      }
+      if (tabName === 'itinerary' && miniMap) {
+        setTimeout(() => miniMap.invalidateSize(), 120);
+      }
+    }
+
+    window.focusOnMap = function(dIdx, sIdx) {
+      const stop = tripData.days[dIdx].stops[sIdx];
+      fullMapFilter = String(dIdx);
+      switchTab('map');
+      setTimeout(() => {
+        if (fullMap && stop.lat && stop.lng) {
+          fullMap.setView([stop.lat, stop.lng], 16, { animate: true });
+        }
+      }, 220);
+    };
+
+    // Checklist actions
+    window.toggleCheck = function(idx) {
+      tripData.checklist[idx].done = !tripData.checklist[idx].done;
+      saveDraftToLocal();
+      renderChecklistAndNotes();
+    };
+
+    window.deleteCheck = function(idx) {
+      tripData.checklist.splice(idx, 1);
+      saveDraftToLocal();
+      renderChecklistAndNotes();
+    };
+
+    // Stop edit actions
+    window.openEditStop = function(dIdx, sIdx) {
+      const stop = tripData.days[dIdx].stops[sIdx];
+      activeEditRef = { dayIndex: dIdx, stopIndex: sIdx, isNew: false };
+      document.getElementById('drawer-title').textContent = `编辑 Day ${dIdx + 1} · 站点 #${sIdx + 1}`;
+      document.getElementById('ed-time').value = stop.time || '';
+      document.getElementById('ed-svg').value = stop.svg || 'yongqing-bridge';
+      document.getElementById('ed-image').value = stop.image || '';
+      document.getElementById('ed-title-zh').value = stop.title.zh || '';
+      document.getElementById('ed-title-en').value = stop.title.en || '';
+      document.getElementById('ed-title-vi').value = stop.title.vi || '';
+      document.getElementById('ed-desc-zh').value = stop.desc.zh || '';
+      document.getElementById('ed-desc-en').value = stop.desc.en || '';
+      document.getElementById('ed-desc-vi').value = stop.desc.vi || '';
+      document.getElementById('ed-tip-zh').value = stop.tip.zh || '';
+      document.getElementById('ed-tip-en').value = stop.tip.en || '';
+      document.getElementById('ed-tip-vi').value = stop.tip.vi || '';
+      document.getElementById('ed-lat').value = stop.lat ?? 23.1156;
+      document.getElementById('ed-lng').value = stop.lng ?? 113.2408;
+      document.getElementById('editor-backdrop').classList.add('open');
+    };
+
+    window.openAddStop = function(dIdx) {
+      activeEditRef = { dayIndex: dIdx, isNew: true };
+      document.getElementById('drawer-title').textContent = `为 Day ${dIdx + 1} 添加新站点`;
+      ['ed-time','ed-image','ed-title-zh','ed-title-en','ed-title-vi','ed-desc-zh','ed-desc-en','ed-desc-vi','ed-tip-zh','ed-tip-en','ed-tip-vi']
+        .forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ed-svg').value = 'yongqing-bridge';
+      document.getElementById('ed-lat').value = 23.1156;
+      document.getElementById('ed-lng').value = 113.2408;
+      document.getElementById('editor-backdrop').classList.add('open');
+    };
+
+    window.moveStop = function(dIdx, sIdx, delta) {
+      const stops = tripData.days[dIdx].stops;
+      const target = sIdx + delta;
+      if (target < 0 || target >= stops.length) return;
+      [stops[sIdx], stops[target]] = [stops[target], stops[sIdx]];
+      saveDraftToLocal();
+      renderAll();
+    };
+
+    window.deleteStop = function(dIdx, sIdx) {
+      if (!confirm('确认删除这一站吗？Delete this stop?')) return;
+      tripData.days[dIdx].stops.splice(sIdx, 1);
+      saveDraftToLocal();
+      renderAll();
+      showToast('已删除站点');
+    };
+
+    function closeDrawer() {
+      document.getElementById('editor-backdrop').classList.remove('open');
+      activeEditRef = null;
+    }
+
+    function saveDrawer() {
+      if (!activeEditRef) return;
+      const payload = {
+        id: activeEditRef.isNew ? 'stop-' + Date.now() : tripData.days[activeEditRef.dayIndex].stops[activeEditRef.stopIndex].id,
+        time: document.getElementById('ed-time').value.trim() || 'TBD',
+        category: 'custom',
+        svg: document.getElementById('ed-svg').value,
+        image: document.getElementById('ed-image').value.trim(),
+        lat: parseFloat(document.getElementById('ed-lat').value) || 23.1156,
+        lng: parseFloat(document.getElementById('ed-lng').value) || 113.2408,
+        title: {
+          zh: document.getElementById('ed-title-zh').value.trim(),
+          en: document.getElementById('ed-title-en').value.trim(),
+          vi: document.getElementById('ed-title-vi').value.trim()
+        },
+        desc: {
+          zh: document.getElementById('ed-desc-zh').value.trim(),
+          en: document.getElementById('ed-desc-en').value.trim(),
+          vi: document.getElementById('ed-desc-vi').value.trim()
+        },
+        tip: {
+          zh: document.getElementById('ed-tip-zh').value.trim(),
+          en: document.getElementById('ed-tip-en').value.trim(),
+          vi: document.getElementById('ed-tip-vi').value.trim()
+        }
+      };
+
+      if (activeEditRef.isNew) {
+        tripData.days[activeEditRef.dayIndex].stops.push(payload);
+      } else {
+        tripData.days[activeEditRef.dayIndex].stops[activeEditRef.stopIndex] = payload;
+      }
+
+      saveDraftToLocal();
+      closeDrawer();
+      renderAll();
+      showToast('已保存，记得下载 itinerary.json 提交到 GitHub');
+    }
+
+    // Event bindings
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.setAttribute('data-lang', btn.dataset.langBtn);
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('open-full-map-btn').addEventListener('click', () => {
+      fullMapFilter = 'all';
+      switchTab('map');
+    });
+
+    document.querySelectorAll('[data-map-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fullMapFilter = btn.dataset.mapFilter;
+        drawMapLayers(fullMap, fullLayerGroup, fullMapFilter);
+      });
+    });
+
+    document.getElementById('toggle-edit-btn').addEventListener('click', (e) => {
+      editMode = !editMode;
+      e.currentTarget.classList.toggle('edit-active', editMode);
+      e.currentTarget.textContent = editMode ? '完成编辑 · Done' : '编辑模式 · Edit';
+      document.getElementById('edit-banner').classList.toggle('visible', editMode);
+      renderDays();
+      renderChecklistAndNotes();
+    });
+
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+    document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+    document.getElementById('cancel-drawer-btn').addEventListener('click', closeDrawer);
+    document.getElementById('save-drawer-btn').addEventListener('click', saveDrawer);
+
+    document.getElementById('download-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(tripData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'itinerary.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下载 itinerary.json');
+    });
+
+    document.getElementById('copy-json-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(tripData, null, 2));
+        showToast('已复制 JSON，可直接粘贴到 GitHub 的 itinerary.json');
+      } catch (e) {
+        showToast('复制失败，请使用下载按钮');
+      }
+    });
+
+    document.getElementById('import-json-btn').addEventListener('click', () => {
+      document.getElementById('import-json-file').click();
+    });
+
+    document.getElementById('import-json-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.days || !parsed.meta) throw new Error('Invalid format');
+          tripData = parsed;
+          saveDraftToLocal();
+          renderAll();
+          showToast('已导入行程 JSON');
+        } catch (err) {
+          alert('JSON 格式不正确，请检查文件内容。');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('reset-repo-btn').addEventListener('click', () => {
+      if (!confirm('清除本地草稿并恢复为仓库里的 itinerary.json 原版？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      tripData = JSON.parse(JSON.stringify(repoDataSnapshot));
+      updateSyncIndicator('repo');
+      renderAll();
+      showToast('已恢复仓库原版');
+    });
+
+    document.getElementById('add-check-btn').addEventListener('click', () => {
+      const zh = prompt('输入新的行前清单项目（中文）：');
+      if (!zh || !zh.trim()) return;
+      const en = prompt('English (optional):') || zh.trim();
+      const vi = prompt('Tiếng Việt (optional):') || en;
+      tripData.checklist.push({ id: 'c-' + Date.now(), done: false, zh: zh.trim(), en: en.trim(), vi: vi.trim() });
+      saveDraftToLocal();
+      renderChecklistAndNotes();
+    });
+
+    ['zh', 'en', 'vi'].forEach(lang => {
+      document.getElementById('note-' + lang).addEventListener('input', (e) => {
+        tripData.notes[lang] = e.target.value;
+        saveDraftToLocal();
+      });
+    });
+
+    loadInitialData();
+  </script>
+</body>
+</html>

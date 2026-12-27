@@ -1,0 +1,450 @@
+{
+  "meta": {
+    "title": {
+      "zh": "广州三日慢行笔记",
+      "en": "Guangzhou · 3-Day Slow Itinerary",
+      "vi": "Hành Trình Chậm Rãi 3 Ngày Tại Quảng Châu"
+    },
+    "subtitle": {
+      "zh": "永庆坊据点 · 建筑、街区、早茶与江岸光影",
+      "en": "Based at Yongqing Fang · Architecture, Arcades, Yum Cha & River Light",
+      "vi": "Điểm dừng Vĩnh Khánh Phường · Kiến trúc, Phố cổ, Dim Sum & Ánh sáng ven sông"
+    },
+    "dates": "2027.01.11 (Mon) — 2027.01.13 (Wed)",
+    "duration": {
+      "zh": "三天两夜 · 周一午间抵达 / 周三17:00后返程",
+      "en": "3 Days 2 Nights · Arrive Mon Noon / Depart Wed 17:00+",
+      "vi": "3 Ngày 2 Đêm · Đến trưa Thứ 2 / Về sau 17:00 Thứ 4"
+    },
+    "base": {
+      "name": {
+        "zh": "永庆坊据点（恩宁路）",
+        "en": "Yongqing Fang Base (Enning Rd)",
+        "vi": "Nơi lưu trú: Khu Vĩnh Khánh Phường"
+      },
+      "note": {
+        "zh": "近地铁1/6号线黄沙站、1号线长寿路站，老城步行可达度极高。",
+        "en": "Near Huangsha (Line 1/6) & Changshou Rd (Line 1) stations. Walkable Xiguan core.",
+        "vi": "Gần ga Hoàng Sa (Tuyến 1/6) và Trường Thọ Lộ (Tuyến 1), rất tiện đi bộ."
+      },
+      "lat": 23.1156,
+      "lng": 113.2408
+    },
+    "plannerNote": {
+      "zh": "1月11日为周一，广州公立展馆（粤剧艺术博物馆、广东美术馆等）普遍闭馆；因此首日专注西关开放街区与沙面日落，将园林博物馆与白鹅潭艺术中心顺移至周三，全程不绕路、不跑空。",
+      "en": "Since Jan 11 falls on a Monday—when public museums in Guangzhou close—Day 1 focuses on open heritage streets and Shamian sunset, saving the Cantonese Opera Museum and Bai'etan Art Center for Wednesday.",
+      "vi": "Ngày 11/1 là Thứ Hai, các bảo tàng công lập ở Quảng Châu đóng cửa; vì vậy Ngày 1 ưu tiên dạo phố cổ mở và ngắm hoàng hôn Sa Diện, dành bảo tàng và triển lãm cho Thứ Tư."
+    }
+  },
+  "days": [
+    {
+      "id": "day-1",
+      "dayNumber": 1,
+      "date": "2027-01-11",
+      "weekday": {
+        "zh": "周一",
+        "en": "Monday",
+        "vi": "Thứ Hai"
+      },
+      "accent": "#4A6572",
+      "accentSoft": "#EDF2F4",
+      "theme": {
+        "zh": "西关骑楼、永庆坊与沙面日落",
+        "en": "Xiguan Arcades, Yongqing Fang & Shamian Sunset",
+        "vi": "Phố cổ Tây Quan, Vĩnh Khánh Phường & Hoàng hôn Sa Diện"
+      },
+      "summary": {
+        "zh": "中午落地放好行李后，全部围绕住处步行展开，用一碗云吞面、慢逛青砖街区和珠江边蓝调时刻开启广州。",
+        "en": "All walkable from base after dropping bags at noon—easing in with Xiguan comfort food, quiet brick alleys, and blue hour by the Pearl River.",
+        "vi": "Trọn vẹn hành trình đi bộ quanh chỗ nghỉ sau khi gửi hành lý buổi trưa—khởi đầu nhẹ nhàng với ẩm thực Tây Quan, phố gạch cổ và giờ xanh ven sông."
+      },
+      "stops": [
+        {
+          "id": "d1-s1",
+          "time": "12:00 – 14:00",
+          "category": "food",
+          "svg": "xiguan-noodle",
+          "image": "",
+          "lat": 23.1172,
+          "lng": 113.2418,
+          "title": {
+            "zh": "抵达永庆坊周边 & 西关第一餐",
+            "en": "Arrive near Yongqing Fang & First Xiguan Meal",
+            "vi": "Đến Vĩnh Khánh Phường & Bữa đầu kiểu Tây Quan"
+          },
+          "desc": {
+            "zh": "办理入住或寄存行李，步行到恩宁路、宝华路一带吃地道竹升云吞面、艇仔粥，再配一碗暖胃的姜撞奶或双皮奶。",
+            "en": "Check in or drop bags, then walk along Enning & Baohua Rd for bamboo-pole wonton noodles, sampan congee, and warm ginger milk curd.",
+            "vi": "Nhận phòng hoặc gửi hành lý, đi bộ ra phố Ân Ninh – Bảo Hoa thưởng thức mì hoành thánh sợi thủ công, cháo thuyền và sữa gừng ấm."
+          },
+          "tip": {
+            "zh": "地铁1/6号线「黄沙站」或1号线「长寿路站」步行约8–10分钟即可到达永庆坊片区。",
+            "en": "8–10 min walk from Huangsha Station (Line 1/6) or Changshou Rd Station (Line 1).",
+            "vi": "Đi bộ 8–10 phút từ ga Hoàng Sa (Tuyến 1/6) hoặc ga Trường Thọ Lộ (Tuyến 1)."
+          }
+        },
+        {
+          "id": "d1-s2",
+          "time": "14:30 – 17:00",
+          "category": "walk",
+          "svg": "yongqing-bridge",
+          "image": "",
+          "lat": 23.1188,
+          "lng": 113.2378,
+          "title": {
+            "zh": "永庆坊、荔枝湾涌 & 午后咖啡",
+            "en": "Yongqing Fang, Lizhiwan Canal & Coffee Break",
+            "vi": "Vĩnh Khánh Phường, Kênh Lệ Chi Loan & Cà phê chiều"
+          },
+          "desc": {
+            "zh": "慢逛青砖骑楼、满洲窗与钟书阁，沿着荔枝湾涌树荫散步。下午的侧逆光打在砖墙与水面上非常适合街拍与胶片，逛累了挑一间安静的社区咖啡馆坐一会儿。",
+            "en": "Wander grey-brick arcades, stained-glass Manchuria windows, Zhongshuge Bookstore, and tree-lined canals. Soft late-afternoon light is ideal for photography, followed by a quiet neighborhood café.",
+            "vi": "Dạo qua những dãy nhà vòm gạch cổ, cửa kính màu Mãn Châu, nhà sách Chung Thư Các và bờ kênh rợp bóng cây. Nắng chiều nghiêng rất hợp chụp ảnh, sau đó nghỉ chân ở quán cà phê yên tĩnh."
+          },
+          "tip": {
+            "zh": "全程步行。周一避开室内闭馆展厅，专注开放街区、骑楼肌理与独立小店。",
+            "en": "Fully walkable. Monday skips closed museum halls to focus on open streets and independent shops.",
+            "vi": "Hoàn toàn đi bộ. Thứ Hai tránh các phòng trưng bày đóng cửa, tập trung vào phố cổ mở và tiệm nhỏ."
+          }
+        },
+        {
+          "id": "d1-s3",
+          "time": "17:15 – 19:00",
+          "category": "view",
+          "svg": "shamian-banyan",
+          "image": "",
+          "lat": 23.1095,
+          "lng": 113.2435,
+          "title": {
+            "zh": "沙面岛日落与蓝调时刻",
+            "en": "Shamian Island Golden & Blue Hour",
+            "vi": "Hoàng hôn & Giờ xanh trên Đảo Sa Diện"
+          },
+          "desc": {
+            "zh": "过桥上沙面岛，在百年古榕与低饱和度欧陆历史建筑之间散步。17:30–18:30前后的珠江堤岸光线柔和，从暖金过渡到沉静的蓝调时刻。",
+            "en": "Cross onto Shamian Island to stroll beneath century-old banyan trees and muted neoclassical facades. Watch the Pearl River shift from warm gold into calm blue hour.",
+            "vi": "Qua cầu sang đảo Sa Diện, dạo bước dưới tán đa trăm tuổi và các tòa nhà châu Âu cổ sắc trầm. Ngắm sông Châu Giang chuyển từ nắng vàng sang giờ xanh dịu mát."
+          },
+          "tip": {
+            "zh": "从永庆坊步行约15分钟（经黄沙人行天桥直接进岛）；冬季1月江边微凉，建议带件轻薄外套。",
+            "en": "15-min walk from Yongqing Fang via Huangsha footbridge. Bring a light jacket for the January river breeze.",
+            "vi": "Đi bộ 15 phút từ Vĩnh Khánh Phường qua cầu vượt Hoàng Sa. Gió sông tháng 1 hơi se lạnh, nên mang áo khoác nhẹ."
+          }
+        },
+        {
+          "id": "d1-s4",
+          "time": "19:30 – 21:30",
+          "category": "food",
+          "svg": "claypot-dinner",
+          "image": "",
+          "lat": 23.1112,
+          "lng": 113.2462,
+          "title": {
+            "zh": "沙面 / 西关粤菜晚餐 & 沿江夜行",
+            "en": "Cantonese Dinner & Riverside Night Walk",
+            "vi": "Bữa tối Quảng Đông & Dạo đêm ven sông"
+          },
+          "desc": {
+            "zh": "在沙面周边或老西关吃一顿热气腾腾的粤菜：啫啫煲、白切鸡、清蒸鱼与老火靓汤。饭后沿珠江堤岸慢慢散步回永庆坊。",
+            "en": "Settle into a warm Cantonese dinner nearby—sizzling claypots, poached chicken, steamed fish, and slow-simmered soup—followed by an unhurried riverside walk back.",
+            "vi": "Thưởng thức bữa tối Quảng Đông ấm nóng với niêu đất xèo xèo, gà luộc, cá hấp và canh hầm, rồi tản bộ thư thả dọc bờ sông về chỗ nghỉ."
+          },
+          "tip": {
+            "zh": "热门老字号（如侨美、惠食佳、雅苑等）建议在17:30左右提前线上取号，减少排队。",
+            "en": "Join the mobile queue online around 17:30 for popular heritage Cantonese restaurants to minimize waiting.",
+            "vi": "Nên lấy số xếp hàng online từ khoảng 17:30 nếu chọn các nhà hàng Quảng Đông lâu đời nổi tiếng."
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-2",
+      "dayNumber": 2,
+      "date": "2027-01-12",
+      "weekday": {
+        "zh": "周二",
+        "en": "Tuesday",
+        "vi": "Thứ Ba"
+      },
+      "accent": "#8D6E52",
+      "accentSoft": "#F4EFEA",
+      "theme": {
+        "zh": "西关早茶、东山洋房与二沙岛暮色",
+        "en": "Morning Dim Sum, Dongshankou Villas & Ersha Dusk",
+        "vi": "Dim Sum sáng, Đông Sơn Khẩu & Hoàng hôn Đảo Nhị Sa"
+      },
+      "summary": {
+        "zh": "一条从西向东的城市剖面：清晨在老西关喝早茶，午后漫游东山口红砖洋房与买手店，傍晚在二沙岛看城市天际线亮灯。",
+        "en": "An eastbound cross-section of Guangzhou—from heritage Liwan yum cha to Dongshankou's red-brick villas and Ersha Island's open riverside skyline.",
+        "vi": "Lát cắt thành phố từ Tây sang Đông: sáng uống trà điểm tâm ở Tây Quan, trưa khám phá biệt thự gạch đỏ Đông Sơn Khẩu, chiều ngắm đường chân trời ở đảo Nhị Sa."
+      },
+      "stops": [
+        {
+          "id": "d2-s1",
+          "time": "09:30 – 11:00",
+          "category": "food",
+          "svg": "yumcha-garden",
+          "image": "",
+          "lat": 23.1235,
+          "lng": 113.2348,
+          "title": {
+            "zh": "老西关早茶（一盅两件）",
+            "en": "Traditional Liwan Yum Cha",
+            "vi": "Thưởng trà & Dim Sum sáng kiểu Lệ Loan"
+          },
+          "desc": {
+            "zh": "步行前往荔湾湖畔的泮溪酒家（岭南园林景致）或地道老茶楼，慢慢喝一壶普洱或寿眉，点几笼虾饺、红米肠、干蒸烧卖和陈皮红豆沙。",
+            "en": "Walk to Panxi Garden Restaurant by Liwan Lake or a classic teahouse for unhurried pu'er tea, har gow, crispy red rice rolls, siu mai, and aged-peel red bean soup.",
+            "vi": "Đi bộ đến trà lâu Phan Khê bên hồ Lệ Loan (không gian vườn Lĩnh Nam), nhâm nhi trà Phổ Nhĩ cùng há cảo tôm, bánh cuốn gạo đỏ, xíu mại và chè đậu đỏ trần bì."
+          },
+          "tip": {
+            "zh": "从永庆坊步行10–15分钟可达荔湾湖片区；工作日早上9:30刚好错开最早一批晨练高峰。",
+            "en": "10–15 min walk from Yongqing Fang. Arriving around 09:30 on a Tuesday avoids the earliest rush.",
+            "vi": "Đi bộ 10–15 phút từ Vĩnh Khánh Phường; đi lúc 9:30 ngày thường sẽ dễ chịu và ít đông hơn."
+          }
+        },
+        {
+          "id": "d2-s2",
+          "time": "11:30 – 15:00",
+          "category": "design",
+          "svg": "dongshan-villa",
+          "image": "",
+          "lat": 23.1238,
+          "lng": 113.2952,
+          "title": {
+            "zh": "东山口红砖洋房、画廊与选物店",
+            "en": "Dongshankou Red-Brick Villas & Design Spaces",
+            "vi": "Biệt thự gạch đỏ Đông Sơn Khẩu & Không gian nghệ thuật"
+          },
+          "desc": {
+            "zh": "沿恤孤院路、培正路、庙前西街和瓦窑后街穿行。看民国清水红砖洋房与空间改造，逛独立买手店、小型艺术展（如逵园/春园一带），找间极简咖啡馆放空午后。",
+            "en": "Explore Xuguyuan Rd, Peizheng Rd, and Miaoqian West St—preserved red-brick villas housing independent design boutiques, small contemporary galleries (Kui Yuan), and restrained minimalist cafés.",
+            "vi": "Dạo qua phố Tuất Cô Viện, Bồi Chính và Miếu Tiền Tây—nơi các biệt thự gạch đỏ cổ nay trở thành cửa hàng thiết kế độc lập, phòng tranh nhỏ và quán cà phê tối giản."
+          },
+          "tip": {
+            "zh": "地铁1号线直达（黄沙 / 长寿路 → 东山口，约20分钟）。主街人多时可拐进培正路支巷，非常清静。",
+            "en": "Direct Metro Line 1 (20 min). Duck into Peizheng Rd side lanes whenever the main street gets lively.",
+            "vi": "Đi thẳng Metro Tuyến 1 (khoảng 20 phút). Có thể rẽ vào các con hẻm phố Bồi Chính để tận hưởng sự yên tĩnh."
+          }
+        },
+        {
+          "id": "d2-s3",
+          "time": "15:30 – 18:00",
+          "category": "view",
+          "svg": "ersha-skyline",
+          "image": "",
+          "lat": 23.1128,
+          "lng": 113.3065,
+          "title": {
+            "zh": "二沙岛江岸草坪与建筑光影",
+            "en": "Ersha Island Lawns & Dusk Skyline",
+            "vi": "Đảo Nhị Sa & Đường chân trời lên đèn"
+          },
+          "desc": {
+            "zh": "在星海音乐厅白色现代立面与艺术公园开阔草坪散步，看冬日暖阳洒在江面，静待18:00前后广州塔与珠江新城天际线亮灯。",
+            "en": "Stroll around Xinghai Concert Hall's crisp white geometry and the open riverside lawns as winter sun softens into dusk and Canton Tower lights up across the water.",
+            "vi": "Tản bộ quanh kiến trúc trắng tối giản của Nhà hát Tinh Hải và bãi cỏ ven sông, chờ nắng chiều tắt dần và tháp Quảng Châu lên đèn phía bên kia sông."
+          },
+          "tip": {
+            "zh": "从东山口打车约10–15分钟直达二沙岛，比换乘公交更省心。",
+            "en": "10–15 min taxi/Didi from Dongshankou—much smoother than transferring buses.",
+            "vi": "Bắt taxi/Didi từ Đông Sơn Khẩu mất khoảng 10–15 phút, tiện hơn nhiều so với đổi xe buýt."
+          }
+        },
+        {
+          "id": "d2-s4",
+          "time": "18:30 – 21:30",
+          "category": "music",
+          "svg": "listening-bar",
+          "image": "",
+          "lat": 23.1195,
+          "lng": 113.3245,
+          "title": {
+            "zh": "珠江新城晚餐 & 安静听音小酌",
+            "en": "Dinner & Quiet Listening / Jazz Bar",
+            "vi": "Bữa tối & Quán nhạc Jazz / Listening Bar"
+          },
+          "desc": {
+            "zh": "在珠江新城吃一顿精致顺德菜或当代粤菜；饭后穿过花城广场看城市夜景，或者选一家氛围克制的黑胶 Listening Bar / Jazz Bar 坐一会儿再返程。",
+            "en": "Enjoy refined Shunde or contemporary Cantonese dining in Zhujiang New Town, walk through Huacheng Square, or unwind at an understated vinyl listening or jazz bar before heading back.",
+            "vi": "Thưởng thức ẩm thực Thuận Đức hoặc Quảng Đông hiện đại ở Châu Giang Tân Thành, dạo quảng trường Hoa Thành hoặc ghé quán jazz/đĩa than yên tĩnh trước khi về."
+          },
+          "tip": {
+            "zh": "返程可坐地铁3/5号线转1号线，或直接打车回永庆坊（晚间打车约25分钟）。",
+            "en": "Return via Metro (Line 3/5 to Line 1) or a ~25-min evening taxi straight back to Yongqing Fang.",
+            "vi": "Về lại Vĩnh Khánh Phường bằng Metro (Tuyến 3/5 chuyển Tuyến 1) hoặc taxi buổi tối khoảng 25 phút."
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-3",
+      "dayNumber": 3,
+      "date": "2027-01-13",
+      "weekday": {
+        "zh": "周三",
+        "en": "Wednesday",
+        "vi": "Thứ Tư"
+      },
+      "accent": "#5E7568",
+      "accentSoft": "#EEF3F0",
+      "theme": {
+        "zh": "岭南园林、白鹅潭当代艺术与从容返程",
+        "en": "Lingnan Garden, Bai'etan Art Center & Easy Departure",
+        "vi": "Vườn Lĩnh Nam, Bảo tàng Mỹ thuật Bạch Nga Đàm & Ra về"
+      },
+      "summary": {
+        "zh": "最后一天全程围绕永庆坊与一江之隔的白鹅潭展开：早上看克制静谧的岭南水榭，下午坐水上巴士过江看当代艺术大展，16:30取行李从容返程。",
+        "en": "Staying tight around Yongqing Fang and Bai'etan across the water—Lingnan courtyard stillness in the morning, ferrying to contemporary art in the afternoon, and a stress-free luggage pickup.",
+        "vi": "Ngày cuối gọn gàng quanh Vĩnh Khánh Phường và bờ sông đối diện: sáng thăm vườn Lĩnh Nam yên bình, chiều đi phà qua sông xem triển lãm đương đại rồi lấy hành lý ra về thảnh thơi."
+      },
+      "stops": [
+        {
+          "id": "d3-s1",
+          "time": "09:30 – 11:30",
+          "category": "art",
+          "svg": "opera-garden",
+          "image": "",
+          "lat": 23.1162,
+          "lng": 113.2416,
+          "title": {
+            "zh": "粤剧艺术博物馆（周三开放）",
+            "en": "Cantonese Opera Art Museum",
+            "vi": "Bảo tàng Nghệ thuật Việt Kịch"
+          },
+          "desc": {
+            "zh": "紧邻永庆坊核心区，以广府园林为骨架，回廊、水榭、木雕与灰塑光影非常安静克制。清晨游客较少，顺路也能再走一遍安静的恩宁路。",
+            "en": "Steps from Yongqing Fang—an understated Lingnan garden museum of water pavilions, covered corridors, and carved timberwork. Peaceful in the morning light.",
+            "vi": "Ngay cạnh Vĩnh Khánh Phường với sân vườn Lĩnh Nam thanh lịch, hồ nước, hành lang mái cong và điêu khắc gỗ tinh tế. Rất yên bình vào buổi sáng."
+          },
+          "tip": {
+            "zh": "步行3–5分钟即达；免费参观，建议提前在「粤剧艺术博物馆」官方小程序预约。",
+            "en": "3–5 min walk. Free admission; reserve a slot in advance via the official WeChat mini-program.",
+            "vi": "Đi bộ 3–5 phút. Miễn phí vào cửa, nên đặt lịch trước trên mini-program WeChat chính thức."
+          }
+        },
+        {
+          "id": "d3-s2",
+          "time": "11:30 – 13:00",
+          "category": "food",
+          "svg": "roast-lunch",
+          "image": "",
+          "lat": 23.115,
+          "lng": 113.2422,
+          "title": {
+            "zh": "退房寄存行李 & 西关地道午饭",
+            "en": "Check-out, Luggage Drop & Xiguan Lunch",
+            "vi": "Trả phòng, gửi hành lý & Ăn trưa Tây Quan"
+          },
+          "desc": {
+            "zh": "回住处退房并将行李寄存在前台，在附近轻松吃一顿焦香瓦煲饭（煲仔饭）或广式烧腊双拼，不赶时间。",
+            "en": "Check out and store suitcases at reception, then enjoy an unhurried lunch of crispy-bottomed claypot rice or Cantonese roast meats nearby.",
+            "vi": "Trả phòng và gửi vali tại lễ tân, sau đó ăn trưa nhẹ nhàng với cơm niêu đất cháy giòn hoặc cơm thịt quay Quảng Đông gần đó."
+          },
+          "tip": {
+            "zh": "下午景点就在对岸，取行李完全不绕路，轻松零负担。",
+            "en": "Afternoon stops are directly across the river—zero backtracking when picking up bags.",
+            "vi": "Điểm tham quan buổi chiều ngay bên kia sông nên quay lại lấy hành lý cực kỳ thuận đường."
+          }
+        },
+        {
+          "id": "d3-s3",
+          "time": "13:30 – 16:00",
+          "category": "art",
+          "svg": "baietan-museum",
+          "image": "",
+          "lat": 23.1035,
+          "lng": 113.2372,
+          "title": {
+            "zh": "白鹅潭大湾区艺术中心（广东美术馆新馆）",
+            "en": "Bai'etan Art Center (Guangdong Museum of Art)",
+            "vi": "Trung tâm Nghệ thuật Bạch Nga Đàm (Bảo tàng Mỹ thuật)"
+          },
+          "desc": {
+            "zh": "纯白流线型现代建筑体量与临江巨幅落地窗，视野直面三江交汇。常设高水准现当代艺术、建筑与设计展览，空间尺度开阔宁静，非常适合作为整趟旅程的收尾。",
+            "en": "Sweeping minimalist white architectural volumes with panoramic glass overlooking the three-river confluence. Houses curated contemporary art and design exhibitions—a calm, inspiring finale.",
+            "vi": "Công trình kiến trúc trắng tối giản với khung kính lớn hướng ra ngã ba sông Châu Giang. Nơi trưng bày các triển lãm nghệ thuật đương đại và thiết kế tinh tế—cái kết thật đẹp cho chuyến đi."
+          },
+          "tip": {
+            "zh": "推荐从「黄沙码头」乘水上巴士 S2/过江轮渡约5分钟直达芳村，体验感极佳；也可打车或地铁1号线至芳村站。请提前在官方小程序免费预约门票。",
+            "en": "Take the 5-min river ferry from Huangsha Pier to Fangcun for a lovely crossing (or taxi / Line 1 to Fangcun). Book free tickets online in advance.",
+            "vi": "Nên đi phà sông từ bến Hoàng Sa sang Phương Thôn (chỉ 5 phút) rất thú vị, hoặc đi taxi/Metro Tuyến 1. Nhớ đặt vé miễn phí trước qua WeChat."
+          }
+        },
+        {
+          "id": "d3-s4",
+          "time": "16:15 – 17:00+",
+          "category": "transit",
+          "svg": "departure-pastry",
+          "image": "",
+          "lat": 23.1156,
+          "lng": 113.2408,
+          "title": {
+            "zh": "买手信 → 回永庆坊取行李返程",
+            "en": "Local Pastries, Luggage Pickup & Departure",
+            "vi": "Mua bánh đặc sản, lấy hành lý & Khởi hành"
+          },
+          "desc": {
+            "zh": "过江回到永庆坊片区，顺路买点广式老婆饼、鸡仔饼或核桃酥做手信；约16:30取上行李，从容前往车站或机场。",
+            "en": "Cross back to Yongqing Fang, pick up classic Cantonese pastries (wife cakes, walnut cookies), collect your bags around 16:30, and head smoothly to your train or flight.",
+            "vi": "Quay lại khu Vĩnh Khánh Phường, mua ít bánh đặc sản Quảng Đông (bánh phu thê, bánh quy óc chó), lấy hành lý khoảng 16:30 và di chuyển ra ga hoặc sân bay."
+          },
+          "tip": {
+            "zh": "至「广州南站」：地铁约45分钟 / 打车约35分钟；至「白云机场」：地铁约60分钟（若乘飞机请按起飞时间提前预留值机缓冲）。",
+            "en": "To Guangzhou South Station: ~45 min metro / ~35 min taxi. To Baiyun Airport: ~60 min metro (leave extra check-in buffer for flights).",
+            "vi": "Ra Ga Nam Quảng Châu: ~45 phút metro / ~35 phút taxi. Ra Sân bay Bạch Vân: ~60 phút metro (nhớ trừ hao thời gian làm thủ tục bay)."
+          }
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "id": "c1",
+      "done": false,
+      "zh": "预约周三「白鹅潭大湾区艺术中心（广东美术馆）」免费门票",
+      "en": "Reserve Wednesday free entry for Bai'etan Art Center (Guangdong Museum of Art)",
+      "vi": "Đặt vé miễn phí Thứ Tư cho Trung tâm Nghệ thuật Bạch Nga Đàm"
+    },
+    {
+      "id": "c2",
+      "done": false,
+      "zh": "预约周三「粤剧艺术博物馆」免费入园时段",
+      "en": "Reserve Wednesday slot for Cantonese Opera Art Museum",
+      "vi": "Đặt lịch Thứ Tư cho Bảo tàng Nghệ thuật Việt Kịch"
+    },
+    {
+      "id": "c3",
+      "done": false,
+      "zh": "确认永庆坊周边住宿入住与周三退房寄存行李时间",
+      "en": "Confirm check-in and Wednesday luggage storage with Yongqing Fang stay",
+      "vi": "Xác nhận giờ nhận phòng và gửi hành lý Thứ Tư với nơi ở gần Vĩnh Khánh Phường"
+    },
+    {
+      "id": "c4",
+      "done": false,
+      "zh": "准备1月广州叠穿衣物（白天气温约15–20°C，早晚江边微凉）",
+      "en": "Pack light layers for January (15–20°C daytime, breezy by the river at night)",
+      "vi": "Chuẩn bị áo khoác nhẹ cho tháng 1 (ban ngày 15–20°C, tối ven sông hơi lạnh)"
+    },
+    {
+      "id": "c5",
+      "done": false,
+      "zh": "开通羊城通 / 微信或支付宝广州地铁与水上巴士乘车码",
+      "en": "Activate Guangzhou Metro & River Ferry QR transit pass (WeChat / Alipay)",
+      "vi": "Kích hoạt mã QR đi Metro & phà sông Quảng Châu trên WeChat / Alipay"
+    },
+    {
+      "id": "c6",
+      "done": false,
+      "zh": "带上相机与备用电池/胶卷（永庆坊午后、沙面蓝调、白鹅潭极佳）",
+      "en": "Pack camera, extra battery / film (great light at Yongqing Fang, Shamian & Bai'etan)",
+      "vi": "Mang máy ảnh, pin dự phòng / cuộn phim (ánh sáng rất đẹp ở Vĩnh Khánh Phường, Sa Diện & Bạch Nga Đàm)"
+    }
+  ],
+  "notes": {
+    "zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。点击右上角「编辑模式」可直接修改任意站点或笔记，完成后点「下载 itinerary.json」覆盖上传到 GitHub 仓库，网页就会对所有人同步更新。",
+    "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Toggle Edit Mode at top-right to update any stop or note, then click Download itinerary.json and commit it to GitHub to sync for everyone.",
+    "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm hay ho tại đây. Bật Chế độ Chỉnh sửa ở góc trên phải để sửa lịch trình, sau đó tải tệp itinerary.json và đẩy lên GitHub để đồng bộ cho cả hai."
+  }
+}
