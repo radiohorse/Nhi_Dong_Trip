@@ -1,6 +1,6 @@
 # Guangzhou 3-Day Trilingual Itinerary (2027.01.11 – 01.13)
 
-Based at **Yongqing Fang (永庆坊)** · Trilingual (**中 · EN · VI**) · Interactive Leaflet Route Map · Built-in Visual Editor.
+Based at **Yongqing Fang (永庆坊)** · Strictly Separated Single-Language Modes (**中文 / EN / VI**) · Keyless Multi-Source Route Map (**OpenStreetMap · 高德地图 · Built-in Pearl River Wayfinding Schematic**) · Quiet Functionalism Visual Editor (`Preview → Confirm → Execute → Undo`).
 
 ## Quick Deploy to GitHub Pages (2 Minutes)
 
@@ -13,6 +13,6 @@ Based at **Yongqing Fang (永庆坊)** · Trilingual (**中 · EN · VI**) · In
 
 ## How to Edit & Add Photos
 
-- **Edit text / stops visually**: Open the live site → Click **编辑模式 · Edit** → Edit or reorder stops → Click **下载 itinerary.json** (or **复制 JSON**) → Replace `itinerary.json` in your GitHub repo and commit.
+- **Edit text / stops visually**: Open the live site → Click **编辑** (`Edit` / `Chỉnh sửa`) → Edit, preview (`预演效果` / `Ghost Preview`), or reorder stops (with full **Undo / 撤回** support) → Click **导出 itinerary.json** (or **复制 JSON**) → Replace `itinerary.json` in your GitHub repo and commit.
 - **Edit directly on GitHub**: Click `itinerary.json` on GitHub → Click the pencil icon to edit → Commit changes.
 - **Add real photos visible to everyone**: Upload compressed photos (< 200KB) into the `images/` folder, then set `"image": "./images/your-photo.jpg"` for the corresponding stop in `itinerary.json`.

@@ -10,7 +10,7 @@
       "en": "Based at Yongqing Fang · Architecture, Arcades, Yum Cha & River Light",
       "vi": "Điểm dừng Vĩnh Khánh Phường · Kiến trúc, Phố cổ, Dim Sum & Ánh sáng ven sông"
     },
-    "dates": "2027.01.11 (Mon) — 2027.01.13 (Wed)",
+    "dates": "2027.01.11 — 2027.01.13",
     "duration": {
       "zh": "三天两夜 · 周一午间抵达 / 周三17:00后返程",
       "en": "3 Days 2 Nights · Arrive Mon Noon / Depart Wed 17:00+",
@@ -443,8 +443,8 @@
     }
   ],
   "notes": {
-    "zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。点击右上角「编辑模式」可直接修改任意站点或笔记，完成后点「下载 itinerary.json」覆盖上传到 GitHub 仓库，网页就会对所有人同步更新。",
-    "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Toggle Edit Mode at top-right to update any stop or note, then click Download itinerary.json and commit it to GitHub to sync for everyone.",
-    "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm hay ho tại đây. Bật Chế độ Chỉnh sửa ở góc trên phải để sửa lịch trình, sau đó tải tệp itinerary.json và đẩy lên GitHub để đồng bộ cho cả hai."
+    "zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。点击右上角「编辑」可修改任意站点或清单，支持预演与撤回；完成后点「导出 itinerary.json」覆盖提交到 GitHub 仓库即可同步更新。",
+    "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Click Edit at top-right to modify stops or checklist items (with Preview & Undo), then click Export itinerary.json and commit to GitHub to sync.",
+    "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm yêu thích tại đây. Nhấn Chỉnh sửa ở góc trên phải để cập nhật lịch trình (hỗ trợ Xem trước & Hoàn tác), sau đó nhấn Tải itinerary.json và đẩy lên GitHub để đồng bộ."
   }
 }
