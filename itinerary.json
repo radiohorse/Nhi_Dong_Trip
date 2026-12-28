@@ -64,7 +64,7 @@
           "time": "12:00 – 14:00",
           "category": "food",
           "svg": "xiguan-noodle",
-          "image": "",
+          "image": "./images/xiguan-noodle.jpg",
           "lat": 23.1172,
           "lng": 113.2418,
           "title": {
@@ -88,7 +88,7 @@
           "time": "14:30 – 17:00",
           "category": "walk",
           "svg": "yongqing-bridge",
-          "image": "",
+          "image": "./images/yongqing-bridge.jpg",
           "lat": 23.1188,
           "lng": 113.2378,
           "title": {
@@ -112,7 +112,7 @@
           "time": "17:15 – 19:00",
           "category": "view",
           "svg": "shamian-banyan",
-          "image": "",
+          "image": "./images/shamian-banyan.jpg",
           "lat": 23.1095,
           "lng": 113.2435,
           "title": {
@@ -136,7 +136,7 @@
           "time": "19:30 – 21:30",
           "category": "food",
           "svg": "claypot-dinner",
-          "image": "",
+          "image": "./images/claypot-dinner.jpg",
           "lat": 23.1112,
           "lng": 113.2462,
           "title": {
@@ -184,7 +184,7 @@
           "time": "09:30 – 11:00",
           "category": "food",
           "svg": "yumcha-garden",
-          "image": "",
+          "image": "./images/yumcha-garden.jpg",
           "lat": 23.1235,
           "lng": 113.2348,
           "title": {
@@ -208,7 +208,7 @@
           "time": "11:30 – 15:00",
           "category": "design",
           "svg": "dongshan-villa",
-          "image": "",
+          "image": "./images/dongshan-villa.jpg",
           "lat": 23.1238,
           "lng": 113.2952,
           "title": {
@@ -232,7 +232,7 @@
           "time": "15:30 – 18:00",
           "category": "view",
           "svg": "ersha-skyline",
-          "image": "",
+          "image": "./images/ersha-skyline.jpg",
           "lat": 23.1128,
           "lng": 113.3065,
           "title": {
@@ -256,7 +256,7 @@
           "time": "18:30 – 21:30",
           "category": "music",
           "svg": "listening-bar",
-          "image": "",
+          "image": "./images/listening-bar.jpg",
           "lat": 23.1195,
           "lng": 113.3245,
           "title": {
@@ -304,7 +304,7 @@
           "time": "09:30 – 11:30",
           "category": "art",
           "svg": "opera-garden",
-          "image": "",
+          "image": "./images/opera-garden.jpg",
           "lat": 23.1162,
           "lng": 113.2416,
           "title": {
@@ -328,7 +328,7 @@
           "time": "11:30 – 13:00",
           "category": "food",
           "svg": "roast-lunch",
-          "image": "",
+          "image": "./images/roast-lunch.jpg",
           "lat": 23.115,
           "lng": 113.2422,
           "title": {
@@ -352,7 +352,7 @@
           "time": "13:30 – 16:00",
           "category": "art",
           "svg": "baietan-museum",
-          "image": "",
+          "image": "./images/baietan-museum.jpg",
           "lat": 23.1035,
           "lng": 113.2372,
           "title": {
@@ -376,7 +376,7 @@
           "time": "16:15 – 17:00+",
           "category": "transit",
           "svg": "departure-pastry",
-          "image": "",
+          "image": "./images/departure-pastry.jpg",
           "lat": 23.1156,
           "lng": 113.2408,
           "title": {

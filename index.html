@@ -1148,20 +1148,144 @@
       overflow: hidden;
       background: var(--surface-muted);
       border: 1px solid var(--line);
+      cursor: zoom-in;
     }
 
-    .stop-plate img,
-    .stop-plate svg {
+    .stop-plate img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 360ms var(--ease-damped);
+      transition: transform 380ms var(--ease-damped), filter 280ms var(--ease-io);
     }
 
-    .stop-row:hover .stop-plate img,
-    .stop-row:hover .stop-plate svg {
-      transform: scale(1.02);
+    .stop-row:hover .stop-plate img {
+      transform: scale(1.03);
+    }
+
+    .stop-plate-zoom {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: rgba(30, 30, 28, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 200ms var(--ease-io), transform 200ms var(--ease-io);
+      pointer-events: none;
+    }
+
+    .stop-plate:hover .stop-plate-zoom {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Quiet Functionalism Photo Lightbox */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(24, 24, 22, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 240ms var(--ease-io), visibility 240ms var(--ease-io);
+    }
+
+    .lightbox-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-frame {
+      max-width: 880px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: scale(0.96) translateY(6px);
+      transition: transform 260ms var(--ease-damped);
+    }
+
+    .lightbox-backdrop.open .lightbox-frame {
+      transform: scale(1) translateY(0);
+    }
+
+    .lightbox-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #181816;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      color: #F5F4F0;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .lightbox-credit {
+      font-size: 11.5px;
+      color: rgba(245, 244, 240, 0.58);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-press) var(--ease-io), background-color var(--dur-ui) var(--ease-io);
+    }
+
+    .lightbox-close:hover {
+      background: rgba(24, 24, 22, 0.9);
+    }
+
+    .lightbox-close:active {
+      transform: scale(var(--press-scale));
     }
 
     .stop-content {
@@ -1901,6 +2025,24 @@
     <button type="button" class="toast-undo-btn" id="toast-undo-btn" style="display:none;"></button>
   </div>
 
+  <!-- Quiet Functionalism Photo Lightbox -->
+  <div class="lightbox-backdrop" id="photo-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-frame" onclick="event.stopPropagation()">
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="" />
+        <button type="button" class="lightbox-close" id="lightbox-close-btn" aria-label="Close">
+          <svg class="ico" viewBox="0 0 22 22">
+            <path d="M6 6l10 10M16 6L6 16" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-bar">
+        <span class="lightbox-title" id="lightbox-title"></span>
+        <span class="lightbox-credit" id="lightbox-credit"></span>
+      </div>
+    </div>
+  </div>
+
   <script
     src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
@@ -1910,7 +2052,7 @@
     /* ========================================================================
        1. Embedded Repository Snapshot & Storage Keys
        ======================================================================== */
-    const FALLBACK_DATA = {"meta": {"title": {"zh": "广州三日慢行笔记", "en": "Guangzhou · 3-Day Slow Itinerary", "vi": "Hành Trình Chậm Rãi 3 Ngày Tại Quảng Châu"}, "subtitle": {"zh": "永庆坊据点 · 建筑、街区、早茶与江岸光影", "en": "Based at Yongqing Fang · Architecture, Arcades, Yum Cha & River Light", "vi": "Điểm dừng Vĩnh Khánh Phường · Kiến trúc, Phố cổ, Dim Sum & Ánh sáng ven sông"}, "dates": "2027.01.11 — 2027.01.13", "duration": {"zh": "三天两夜 · 周一午间抵达 / 周三 17:00 后返程", "en": "3 Days 2 Nights · Arrive Mon Noon / Depart Wed 17:00+", "vi": "3 Ngày 2 Đêm · Đến trưa Thứ 2 / Về sau 17:00 Thứ 4"}, "base": {"name": {"zh": "永庆坊据点（恩宁路）", "en": "Yongqing Fang Base (Enning Rd)", "vi": "Lưu trú: Khu Vĩnh Khánh Phường"}, "note": {"zh": "近地铁1/6号线黄沙站、1号线长寿路站，老城步行可达度极高。", "en": "Near Huangsha (Line 1/6) & Changshou Rd (Line 1) stations. Walkable Xiguan core.", "vi": "Gần ga Hoàng Sa (Tuyến 1/6) và Trường Thọ Lộ (Tuyến 1), rất tiện đi bộ."}, "lat": 23.1156, "lng": 113.2408}, "plannerNote": {"zh": "1月11日为周一，广州公立展馆（粤剧艺术博物馆、广东美术馆等）普遍闭馆；因此首日专注西关开放街区与沙面日落，将园林博物馆与白鹅潭艺术中心顺移至周三，全程不绕路、不跑空。", "en": "Since Jan 11 falls on a Monday—when public museums in Guangzhou close—Day 1 focuses on open heritage streets and Shamian sunset, saving the Cantonese Opera Museum and Bai'etan Art Center for Wednesday.", "vi": "Ngày 11/1 là Thứ Hai, các bảo tàng công lập ở Quảng Châu đóng cửa; vì vậy Ngày 1 ưu tiên dạo phố cổ mở và ngắm hoàng hôn Sa Diện, dành bảo tàng và triển lãm cho Thứ Tư."}}, "days": [{"id": "day-1", "dayNumber": 1, "date": "2027-01-11", "weekday": {"zh": "周一", "en": "Monday", "vi": "Thứ Hai"}, "accent": "#1E1E1C", "accentSoft": "#ECEAE3", "theme": {"zh": "西关骑楼、永庆坊与沙面日落", "en": "Xiguan Arcades, Yongqing Fang & Shamian Sunset", "vi": "Phố cổ Tây Quan, Vĩnh Khánh Phường & Hoàng hôn Sa Diện"}, "summary": {"zh": "中午落地放好行李后，全部围绕住处步行展开，用一碗云吞面、慢逛青砖街区和珠江边蓝调时刻开启广州。", "en": "All walkable from base after dropping bags at noon—easing in with Xiguan comfort food, quiet brick alleys, and blue hour by the Pearl River.", "vi": "Trọn vẹn hành trình đi bộ quanh chỗ nghỉ sau khi gửi hành lý buổi trưa—khởi đầu nhẹ nhàng với ẩm thực Tây Quan, phố gạch cổ và giờ xanh ven sông."}, "stops": [{"id": "d1-s1", "time": "12:00 – 14:00", "category": "food", "svg": "xiguan-noodle", "image": "", "lat": 23.1172, "lng": 113.2418, "title": {"zh": "抵达永庆坊周边 & 西关第一餐", "en": "Arrive near Yongqing Fang & First Xiguan Meal", "vi": "Đến Vĩnh Khánh Phường & Bữa đầu kiểu Tây Quan"}, "desc": {"zh": "办理入住或寄存行李，步行到恩宁路、宝华路一带吃地道竹升云吞面、艇仔粥，再配一碗暖胃的姜撞奶或双皮奶。", "en": "Check in or drop bags, then walk along Enning & Baohua Rd for bamboo-pole wonton noodles, sampan congee, and warm ginger milk curd.", "vi": "Nhận phòng hoặc gửi hành lý, đi bộ ra phố Ân Ninh – Bảo Hoa thưởng thức mì hoành thánh sợi thủ công, cháo thuyền và sữa gừng ấm."}, "tip": {"zh": "地铁1/6号线「黄沙站」或1号线「长寿路站」步行约8–10分钟即可到达永庆坊片区。", "en": "8–10 min walk from Huangsha Station (Line 1/6) or Changshou Rd Station (Line 1).", "vi": "Đi bộ 8–10 phút từ ga Hoàng Sa (Tuyến 1/6) hoặc ga Trường Thọ Lộ (Tuyến 1)."}}, {"id": "d1-s2", "time": "14:30 – 17:00", "category": "walk", "svg": "yongqing-bridge", "image": "", "lat": 23.1188, "lng": 113.2378, "title": {"zh": "永庆坊、荔枝湾涌 & 午后咖啡", "en": "Yongqing Fang, Lizhiwan Canal & Coffee Break", "vi": "Vĩnh Khánh Phường, Kênh Lệ Chi Loan & Cà phê chiều"}, "desc": {"zh": "慢逛青砖骑楼、满洲窗与钟书阁，沿着荔枝湾涌树荫散步。下午的侧逆光打在砖墙与水面上非常适合街拍与胶片，逛累了挑一间安静的社区咖啡馆坐一会儿。", "en": "Wander grey-brick arcades, stained-glass Manchuria windows, Zhongshuge Bookstore, and tree-lined canals. Soft late-afternoon light is ideal for photography, followed by a quiet neighborhood café.", "vi": "Dạo qua những dãy nhà vòm gạch cổ, cửa kính màu Mãn Châu, nhà sách Chung Thư Các và bờ kênh rợp bóng cây. Nắng chiều nghiêng rất hợp chụp ảnh, sau đó nghỉ chân ở quán cà phê yên tĩnh."}, "tip": {"zh": "全程步行。周一避开室内闭馆展厅，专注开放街区、骑楼肌理与独立小店。", "en": "Fully walkable. Monday skips closed museum halls to focus on open streets and independent shops.", "vi": "Hoàn toàn đi bộ. Thứ Hai tránh các phòng trưng bày đóng cửa, tập trung vào phố cổ mở và tiệm nhỏ."}}, {"id": "d1-s3", "time": "17:15 – 19:00", "category": "view", "svg": "shamian-banyan", "image": "", "lat": 23.1095, "lng": 113.2435, "title": {"zh": "沙面岛日落与蓝调时刻", "en": "Shamian Island Golden & Blue Hour", "vi": "Hoàng hôn & Giờ xanh trên Đảo Sa Diện"}, "desc": {"zh": "过桥上沙面岛，在百年古榕与低饱和度欧陆历史建筑之间散步。17:30–18:30前后的珠江堤岸光线柔和，从暖金过渡到沉静的蓝调时刻。", "en": "Cross onto Shamian Island to stroll beneath century-old banyan trees and muted neoclassical facades. Watch the Pearl River shift from warm gold into calm blue hour.", "vi": "Qua cầu sang đảo Sa Diện, dạo bước dưới tán đa trăm tuổi và các tòa nhà châu Âu cổ sắc trầm. Ngắm sông Châu Giang chuyển từ nắng vàng sang giờ xanh dịu mát."}, "tip": {"zh": "从永庆坊步行约15分钟（经黄沙人行天桥直接进岛）；冬季1月江边微凉，建议带件轻薄外套。", "en": "15-min walk from Yongqing Fang via Huangsha footbridge. Bring a light jacket for the January river breeze.", "vi": "Đi bộ 15 phút từ Vĩnh Khánh Phường qua cầu vượt Hoàng Sa. Gió sông tháng 1 hơi se lạnh, nên mang áo khoác nhẹ."}}, {"id": "d1-s4", "time": "19:30 – 21:30", "category": "food", "svg": "claypot-dinner", "image": "", "lat": 23.1112, "lng": 113.2462, "title": {"zh": "沙面 / 西关粤菜晚餐 & 沿江夜行", "en": "Cantonese Dinner & Riverside Night Walk", "vi": "Bữa tối Quảng Đông & Dạo đêm ven sông"}, "desc": {"zh": "在沙面周边或老西关吃一顿热气腾腾的粤菜：啫啫煲、白切鸡、清蒸鱼与老火靓汤。饭后沿珠江堤岸慢慢散步回永庆坊。", "en": "Settle into a warm Cantonese dinner nearby—sizzling claypots, poached chicken, steamed fish, and slow-simmered soup—followed by an unhurried riverside walk back.", "vi": "Thưởng thức bữa tối Quảng Đông ấm nóng với niêu đất xèo xèo, gà luộc, cá hấp và canh hầm, rồi tản bộ thư thả dọc bờ sông về chỗ nghỉ."}, "tip": {"zh": "热门老字号（如侨美、惠食佳、雅苑等）建议在17:30左右提前线上取号，减少排队。", "en": "Join the mobile queue online around 17:30 for popular heritage Cantonese restaurants to minimize waiting.", "vi": "Nên lấy số xếp hàng online từ khoảng 17:30 nếu chọn các nhà hàng Quảng Đông lâu đời nổi tiếng."}}]}, {"id": "day-2", "dayNumber": 2, "date": "2027-01-12", "weekday": {"zh": "周二", "en": "Tuesday", "vi": "Thứ Ba"}, "accent": "#56636A", "accentSoft": "#ECEAE3", "theme": {"zh": "西关早茶、东山洋房与二沙岛暮色", "en": "Morning Dim Sum, Dongshankou Villas & Ersha Dusk", "vi": "Dim Sum sáng, Đông Sơn Khẩu & Hoàng hôn Đảo Nhị Sa"}, "summary": {"zh": "一条从西向东的城市剖面：清晨在老西关喝早茶，午后漫游东山口红砖洋房与买手店，傍晚在二沙岛看城市天际线亮灯。", "en": "An eastbound cross-section of Guangzhou—from heritage Liwan yum cha to Dongshankou's red-brick villas and Ersha Island's open riverside skyline.", "vi": "Lát cắt thành phố từ Tây sang Đông: sáng uống trà điểm tâm ở Tây Quan, trưa khám phá biệt thự gạch đỏ Đông Sơn Khẩu, chiều ngắm đường chân trời ở đảo Nhị Sa."}, "stops": [{"id": "d2-s1", "time": "09:30 – 11:00", "category": "food", "svg": "yumcha-garden", "image": "", "lat": 23.1235, "lng": 113.2348, "title": {"zh": "老西关早茶（一盅两件）", "en": "Traditional Liwan Yum Cha", "vi": "Thưởng trà & Dim Sum sáng kiểu Lệ Loan"}, "desc": {"zh": "步行前往荔湾湖畔的泮溪酒家（岭南园林景致）或地道老茶楼，慢慢喝一壶普洱或寿眉，点几笼虾饺、红米肠、干蒸烧卖和陈皮红豆沙。", "en": "Walk to Panxi Garden Restaurant by Liwan Lake or a classic teahouse for unhurried pu'er tea, har gow, crispy red rice rolls, siu mai, and aged-peel red bean soup.", "vi": "Đi bộ đến trà lâu Phan Khê bên hồ Lệ Loan (không gian vườn Lĩnh Nam), nhâm nhi trà Phổ Nhĩ cùng há cảo tôm, bánh cuốn gạo đỏ, xíu mại và chè đậu đỏ trần bì."}, "tip": {"zh": "从永庆坊步行10–15分钟可达荔湾湖片区；工作日早上9:30刚好错开最早一批晨练高峰。", "en": "10–15 min walk from Yongqing Fang. Arriving around 09:30 on a Tuesday avoids the earliest rush.", "vi": "Đi bộ 10–15 phút từ Vĩnh Khánh Phường; đi lúc 9:30 ngày thường sẽ dễ chịu và ít đông hơn."}}, {"id": "d2-s2", "time": "11:30 – 15:00", "category": "design", "svg": "dongshan-villa", "image": "", "lat": 23.1238, "lng": 113.2952, "title": {"zh": "东山口红砖洋房、画廊与选物店", "en": "Dongshankou Red-Brick Villas & Design Spaces", "vi": "Biệt thự gạch đỏ Đông Sơn Khẩu & Không gian nghệ thuật"}, "desc": {"zh": "沿恤孤院路、培正路、庙前西街和瓦窑后街穿行。看民国清水红砖洋房与空间改造，逛独立买手店、小型艺术展（如逵园/春园一带），找间极简咖啡馆放空午后。", "en": "Explore Xuguyuan Rd, Peizheng Rd, and Miaoqian West St—preserved red-brick villas housing independent design boutiques, small contemporary galleries (Kui Yuan), and restrained minimalist cafés.", "vi": "Dạo qua phố Tuất Cô Viện, Bồi Chính và Miếu Tiền Tây—nơi các biệt thự gạch đỏ cổ nay trở thành cửa hàng thiết kế độc lập, phòng tranh nhỏ và quán cà phê tối giản."}, "tip": {"zh": "地铁1号线直达（黄沙 / 长寿路 → 东山口，约20分钟）。主街人多时可拐进培正路支巷，非常清静。", "en": "Direct Metro Line 1 (20 min). Duck into Peizheng Rd side lanes whenever the main street gets lively.", "vi": "Đi thẳng Metro Tuyến 1 (khoảng 20 phút). Có thể rẽ vào các con hẻm phố Bồi Chính để tận hưởng sự yên tĩnh."}}, {"id": "d2-s3", "time": "15:30 – 18:00", "category": "view", "svg": "ersha-skyline", "image": "", "lat": 23.1128, "lng": 113.3065, "title": {"zh": "二沙岛江岸草坪与建筑光影", "en": "Ersha Island Lawns & Dusk Skyline", "vi": "Đảo Nhị Sa & Đường chân trời lên đèn"}, "desc": {"zh": "在星海音乐厅白色现代立面与艺术公园开阔草坪散步，看冬日暖阳洒在江面，静待18:00前后广州塔与珠江新城天际线亮灯。", "en": "Stroll around Xinghai Concert Hall's crisp white geometry and the open riverside lawns as winter sun softens into dusk and Canton Tower lights up across the water.", "vi": "Tản bộ quanh kiến trúc trắng tối giản của Nhà hát Tinh Hải và bãi cỏ ven sông, chờ nắng chiều tắt dần và tháp Quảng Châu lên đèn phía bên kia sông."}, "tip": {"zh": "从东山口打车约10–15分钟直达二沙岛，比换乘公交更省心。", "en": "10–15 min taxi/Didi from Dongshankou—much smoother than transferring buses.", "vi": "Bắt taxi/Didi từ Đông Sơn Khẩu mất khoảng 10–15 phút, tiện hơn nhiều so với đổi xe buýt."}}, {"id": "d2-s4", "time": "18:30 – 21:30", "category": "music", "svg": "listening-bar", "image": "", "lat": 23.1195, "lng": 113.3245, "title": {"zh": "珠江新城晚餐 & 安静听音小酌", "en": "Dinner & Quiet Listening / Jazz Bar", "vi": "Bữa tối & Quán nhạc Jazz / Listening Bar"}, "desc": {"zh": "在珠江新城吃一顿精致顺德菜或当代粤菜；饭后穿过花城广场看城市夜景，或者选一家氛围克制的黑胶 Listening Bar / Jazz Bar 坐一会儿再返程。", "en": "Enjoy refined Shunde or contemporary Cantonese dining in Zhujiang New Town, walk through Huacheng Square, or unwind at an understated vinyl listening or jazz bar before heading back.", "vi": "Thưởng thức ẩm thực Thuận Đức hoặc Quảng Đông hiện đại ở Châu Giang Tân Thành, dạo quảng trường Hoa Thành hoặc ghé quán jazz/đĩa than yên tĩnh trước khi về."}, "tip": {"zh": "返程可坐地铁3/5号线转1号线，或直接打车回永庆坊（晚间打车约25分钟）。", "en": "Return via Metro (Line 3/5 to Line 1) or a ~25-min evening taxi straight back to Yongqing Fang.", "vi": "Về lại Vĩnh Khánh Phường bằng Metro (Tuyến 3/5 chuyển Tuyến 1) hoặc taxi buổi tối khoảng 25 phút."}}]}, {"id": "day-3", "dayNumber": 3, "date": "2027-01-13", "weekday": {"zh": "周三", "en": "Wednesday", "vi": "Thứ Tư"}, "accent": "#787062", "accentSoft": "#ECEAE3", "theme": {"zh": "岭南园林、白鹅潭当代艺术与从容返程", "en": "Lingnan Garden, Bai'etan Art Center & Easy Departure", "vi": "Vườn Lĩnh Nam, Bảo tàng Mỹ thuật Bạch Nga Đàm & Ra về"}, "summary": {"zh": "最后一天全程围绕永庆坊与一江之隔的白鹅潭展开：早上看克制静谧的岭南水榭，下午坐水上巴士过江看当代艺术大展，16:30取行李从容返程。", "en": "Staying tight around Yongqing Fang and Bai'etan across the water—Lingnan courtyard stillness in the morning, ferrying to contemporary art in the afternoon, and a stress-free luggage pickup.", "vi": "Ngày cuối gọn gàng quanh Vĩnh Khánh Phường và bờ sông đối diện: sáng thăm vườn Lĩnh Nam yên bình, chiều đi phà qua sông xem triển lãm đương đại rồi lấy hành lý ra về thảnh thơi."}, "stops": [{"id": "d3-s1", "time": "09:30 – 11:30", "category": "art", "svg": "opera-garden", "image": "", "lat": 23.1162, "lng": 113.2416, "title": {"zh": "粤剧艺术博物馆（周三开放）", "en": "Cantonese Opera Art Museum", "vi": "Bảo tàng Nghệ thuật Việt Kịch"}, "desc": {"zh": "紧邻永庆坊核心区，以广府园林为骨架，回廊、水榭、木雕与灰塑光影非常安静克制。清晨游客较少，顺路也能再走一遍安静的恩宁路。", "en": "Steps from Yongqing Fang—an understated Lingnan garden museum of water pavilions, covered corridors, and carved timberwork. Peaceful in the morning light.", "vi": "Ngay cạnh Vĩnh Khánh Phường với sân vườn Lĩnh Nam thanh lịch, hồ nước, hành lang mái cong và điêu khắc gỗ tinh tế. Rất yên bình vào buổi sáng."}, "tip": {"zh": "步行3–5分钟即达；免费参观，建议提前在「粤剧艺术博物馆」官方小程序预约。", "en": "3–5 min walk. Free admission; reserve a slot in advance via the official WeChat mini-program.", "vi": "Đi bộ 3–5 phút. Miễn phí vào cửa, nên đặt lịch trước trên mini-program WeChat chính thức."}}, {"id": "d3-s2", "time": "11:30 – 13:00", "category": "food", "svg": "roast-lunch", "image": "", "lat": 23.115, "lng": 113.2422, "title": {"zh": "退房寄存行李 & 西关地道午饭", "en": "Check-out, Luggage Drop & Xiguan Lunch", "vi": "Trả phòng, gửi hành lý & Ăn trưa Tây Quan"}, "desc": {"zh": "回住处退房并将行李寄存在前台，在附近轻松吃一顿焦香瓦煲饭（煲仔饭）或广式烧腊双拼，不赶时间。", "en": "Check out and store suitcases at reception, then enjoy an unhurried lunch of crispy-bottomed claypot rice or Cantonese roast meats nearby.", "vi": "Trả phòng và gửi vali tại lễ tân, sau đó ăn trưa nhẹ nhàng với cơm niêu đất cháy giòn hoặc cơm thịt quay Quảng Đông gần đó."}, "tip": {"zh": "下午景点就在对岸，取行李完全不绕路，轻松零负担。", "en": "Afternoon stops are directly across the river—zero backtracking when picking up bags.", "vi": "Điểm tham quan buổi chiều ngay bên kia sông nên quay lại lấy hành lý cực kỳ thuận đường."}}, {"id": "d3-s3", "time": "13:30 – 16:00", "category": "art", "svg": "baietan-museum", "image": "", "lat": 23.1035, "lng": 113.2372, "title": {"zh": "白鹅潭大湾区艺术中心（广东美术馆新馆）", "en": "Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Trung tâm Nghệ thuật Bạch Nga Đàm (Bảo tàng Mỹ thuật)"}, "desc": {"zh": "纯白流线型现代建筑体量与临江巨幅落地窗，视野直面三江交汇。常设高水准现当代艺术、建筑与设计展览，空间尺度开阔宁静，非常适合作为整趟旅程的收尾。", "en": "Sweeping minimalist white architectural volumes with panoramic glass overlooking the three-river confluence. Houses curated contemporary art and design exhibitions—a calm, inspiring finale.", "vi": "Công trình kiến trúc trắng tối giản với khung kính lớn hướng ra ngã ba sông Châu Giang. Nơi trưng bày các triển lãm nghệ thuật đương đại và thiết kế tinh tế—cái kết thật đẹp cho chuyến đi."}, "tip": {"zh": "推荐从「黄沙码头」乘水上巴士 S2/过江轮渡约5分钟直达芳村，体验感极佳；也可打车或地铁1号线至芳村站。请提前在官方小程序免费预约门票。", "en": "Take the 5-min river ferry from Huangsha Pier to Fangcun for a lovely crossing (or taxi / Line 1 to Fangcun). Book free tickets online in advance.", "vi": "Nên đi phà sông từ bến Hoàng Sa sang Phương Thôn (chỉ 5 phút) rất thú vị, hoặc đi taxi/Metro Tuyến 1. Nhớ đặt vé miễn phí trước qua WeChat."}}, {"id": "d3-s4", "time": "16:15 – 17:00+", "category": "transit", "svg": "departure-pastry", "image": "", "lat": 23.1156, "lng": 113.2408, "title": {"zh": "买手信 → 回永庆坊取行李返程", "en": "Local Pastries, Luggage Pickup & Departure", "vi": "Mua bánh đặc sản, lấy hành lý & Khởi hành"}, "desc": {"zh": "过江回到永庆坊片区，顺路买点广式老婆饼、鸡仔饼或核桃酥做手信；约16:30取上行李，从容前往车站或机场。", "en": "Cross back to Yongqing Fang, pick up classic Cantonese pastries (wife cakes, walnut cookies), collect your bags around 16:30, and head smoothly to your train or flight.", "vi": "Quay lại khu Vĩnh Khánh Phường, mua ít bánh đặc sản Quảng Đông (bánh phu thê, bánh quy óc chó), lấy hành lý khoảng 16:30 và di chuyển ra ga hoặc sân bay."}, "tip": {"zh": "至「广州南站」：地铁约45分钟 / 打车约35分钟；至「白云机场」：地铁约60分钟（若乘飞机请按起飞时间提前预留值机缓冲）。", "en": "To Guangzhou South Station: ~45 min metro / ~35 min taxi. To Baiyun Airport: ~60 min metro (leave extra check-in buffer for flights).", "vi": "Ra Ga Nam Quảng Châu: ~45 phút metro / ~35 phút taxi. Ra Sân bay Bạch Vân: ~60 phút metro (nhớ trừ hao thời gian làm thủ tục bay)."}}]}], "checklist": [{"id": "c1", "done": false, "zh": "预约周三「白鹅潭大湾区艺术中心（广东美术馆）」免费门票", "en": "Reserve Wednesday free entry for Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Đặt vé miễn phí Thứ Tư cho Trung tâm Nghệ thuật Bạch Nga Đàm"}, {"id": "c2", "done": false, "zh": "预约周三「粤剧艺术博物馆」免费入园时段", "en": "Reserve Wednesday slot for Cantonese Opera Art Museum", "vi": "Đặt lịch Thứ Tư cho Bảo tàng Nghệ thuật Việt Kịch"}, {"id": "c3", "done": false, "zh": "确认永庆坊周边住宿入住与周三退房寄存行李时间", "en": "Confirm check-in and Wednesday luggage storage with Yongqing Fang stay", "vi": "Xác nhận giờ nhận phòng và gửi hành lý Thứ Tư với nơi ở gần Vĩnh Khánh Phường"}, {"id": "c4", "done": false, "zh": "准备1月广州叠穿衣物（白天气温约15–20°C，早晚江边微凉）", "en": "Pack light layers for January (15–20°C daytime, breezy by the river at night)", "vi": "Chuẩn bị áo khoác nhẹ cho tháng 1 (ban ngày 15–20°C, tối ven sông hơi lạnh)"}, {"id": "c5", "done": false, "zh": "开通羊城通 / 微信或支付宝广州地铁与水上巴士乘车码", "en": "Activate Guangzhou Metro & River Ferry QR transit pass (WeChat / Alipay)", "vi": "Kích hoạt mã QR đi Metro & phà sông Quảng Châu trên WeChat / Alipay"}, {"id": "c6", "done": false, "zh": "带上相机与备用电池/胶卷（永庆坊午后、沙面蓝调、白鹅潭极佳）", "en": "Pack camera, extra battery / film (great light at Yongqing Fang, Shamian & Bai'etan)", "vi": "Mang máy ảnh, pin dự phòng / cuộn phim (ánh sáng rất đẹp ở Vĩnh Khánh Phường, Sa Diện & Bạch Nga Đàm)"}], "notes": {"zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。开启右上角「编辑」可修改任意站点或清单，完成后导出 itinerary.json 提交至仓库即可同步。", "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Toggle Edit at top-right to modify stops or checklist items, then export itinerary.json to commit and sync.", "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm yêu thích tại đây. Bật Chỉnh sửa ở góc trên phải để cập nhật lịch trình, sau đó tải tệp itinerary.json để đồng bộ."}};
+    const FALLBACK_DATA = {"meta": {"title": {"zh": "广州三日慢行笔记", "en": "Guangzhou · 3-Day Slow Itinerary", "vi": "Hành Trình Chậm Rãi 3 Ngày Tại Quảng Châu"}, "subtitle": {"zh": "永庆坊据点 · 建筑、街区、早茶与江岸光影", "en": "Based at Yongqing Fang · Architecture, Arcades, Yum Cha & River Light", "vi": "Điểm dừng Vĩnh Khánh Phường · Kiến trúc, Phố cổ, Dim Sum & Ánh sáng ven sông"}, "dates": "2027.01.11 — 2027.01.13", "duration": {"zh": "三天两夜 · 周一午间抵达 / 周三 17:00 后返程", "en": "3 Days 2 Nights · Arrive Mon Noon / Depart Wed 17:00+", "vi": "3 Ngày 2 Đêm · Đến trưa Thứ 2 / Về sau 17:00 Thứ 4"}, "base": {"name": {"zh": "永庆坊据点（恩宁路）", "en": "Yongqing Fang Base (Enning Rd)", "vi": "Lưu trú: Khu Vĩnh Khánh Phường"}, "note": {"zh": "近地铁1/6号线黄沙站、1号线长寿路站，老城步行可达度极高。", "en": "Near Huangsha (Line 1/6) & Changshou Rd (Line 1) stations. Walkable Xiguan core.", "vi": "Gần ga Hoàng Sa (Tuyến 1/6) và Trường Thọ Lộ (Tuyến 1), rất tiện đi bộ."}, "lat": 23.1156, "lng": 113.2408}, "plannerNote": {"zh": "1月11日为周一，广州公立展馆（粤剧艺术博物馆、广东美术馆等）普遍闭馆；因此首日专注西关开放街区与沙面日落，将园林博物馆与白鹅潭艺术中心顺移至周三，全程不绕路、不跑空。", "en": "Since Jan 11 falls on a Monday—when public museums in Guangzhou close—Day 1 focuses on open heritage streets and Shamian sunset, saving the Cantonese Opera Museum and Bai'etan Art Center for Wednesday.", "vi": "Ngày 11/1 là Thứ Hai, các bảo tàng công lập ở Quảng Châu đóng cửa; vì vậy Ngày 1 ưu tiên dạo phố cổ mở và ngắm hoàng hôn Sa Diện, dành bảo tàng và triển lãm cho Thứ Tư."}}, "days": [{"id": "day-1", "dayNumber": 1, "date": "2027-01-11", "weekday": {"zh": "周一", "en": "Monday", "vi": "Thứ Hai"}, "accent": "#1E1E1C", "accentSoft": "#ECEAE3", "theme": {"zh": "西关骑楼、永庆坊与沙面日落", "en": "Xiguan Arcades, Yongqing Fang & Shamian Sunset", "vi": "Phố cổ Tây Quan, Vĩnh Khánh Phường & Hoàng hôn Sa Diện"}, "summary": {"zh": "中午落地放好行李后，全部围绕住处步行展开，用一碗云吞面、慢逛青砖街区和珠江边蓝调时刻开启广州。", "en": "All walkable from base after dropping bags at noon—easing in with Xiguan comfort food, quiet brick alleys, and blue hour by the Pearl River.", "vi": "Trọn vẹn hành trình đi bộ quanh chỗ nghỉ sau khi gửi hành lý buổi trưa—khởi đầu nhẹ nhàng với ẩm thực Tây Quan, phố gạch cổ và giờ xanh ven sông."}, "stops": [{"id": "d1-s1", "time": "12:00 – 14:00", "category": "food", "svg": "xiguan-noodle", "image": "./images/xiguan-noodle.jpg", "lat": 23.1172, "lng": 113.2418, "title": {"zh": "抵达永庆坊周边 & 西关第一餐", "en": "Arrive near Yongqing Fang & First Xiguan Meal", "vi": "Đến Vĩnh Khánh Phường & Bữa đầu kiểu Tây Quan"}, "desc": {"zh": "办理入住或寄存行李，步行到恩宁路、宝华路一带吃地道竹升云吞面、艇仔粥，再配一碗暖胃的姜撞奶或双皮奶。", "en": "Check in or drop bags, then walk along Enning & Baohua Rd for bamboo-pole wonton noodles, sampan congee, and warm ginger milk curd.", "vi": "Nhận phòng hoặc gửi hành lý, đi bộ ra phố Ân Ninh – Bảo Hoa thưởng thức mì hoành thánh sợi thủ công, cháo thuyền và sữa gừng ấm."}, "tip": {"zh": "地铁1/6号线「黄沙站」或1号线「长寿路站」步行约8–10分钟即可到达永庆坊片区。", "en": "8–10 min walk from Huangsha Station (Line 1/6) or Changshou Rd Station (Line 1).", "vi": "Đi bộ 8–10 phút từ ga Hoàng Sa (Tuyến 1/6) hoặc ga Trường Thọ Lộ (Tuyến 1)."}}, {"id": "d1-s2", "time": "14:30 – 17:00", "category": "walk", "svg": "yongqing-bridge", "image": "./images/yongqing-bridge.jpg", "lat": 23.1188, "lng": 113.2378, "title": {"zh": "永庆坊、荔枝湾涌 & 午后咖啡", "en": "Yongqing Fang, Lizhiwan Canal & Coffee Break", "vi": "Vĩnh Khánh Phường, Kênh Lệ Chi Loan & Cà phê chiều"}, "desc": {"zh": "慢逛青砖骑楼、满洲窗与钟书阁，沿着荔枝湾涌树荫散步。下午的侧逆光打在砖墙与水面上非常适合街拍与胶片，逛累了挑一间安静的社区咖啡馆坐一会儿。", "en": "Wander grey-brick arcades, stained-glass Manchuria windows, Zhongshuge Bookstore, and tree-lined canals. Soft late-afternoon light is ideal for photography, followed by a quiet neighborhood café.", "vi": "Dạo qua những dãy nhà vòm gạch cổ, cửa kính màu Mãn Châu, nhà sách Chung Thư Các và bờ kênh rợp bóng cây. Nắng chiều nghiêng rất hợp chụp ảnh, sau đó nghỉ chân ở quán cà phê yên tĩnh."}, "tip": {"zh": "全程步行。周一避开室内闭馆展厅，专注开放街区、骑楼肌理与独立小店。", "en": "Fully walkable. Monday skips closed museum halls to focus on open streets and independent shops.", "vi": "Hoàn toàn đi bộ. Thứ Hai tránh các phòng trưng bày đóng cửa, tập trung vào phố cổ mở và tiệm nhỏ."}}, {"id": "d1-s3", "time": "17:15 – 19:00", "category": "view", "svg": "shamian-banyan", "image": "./images/shamian-banyan.jpg", "lat": 23.1095, "lng": 113.2435, "title": {"zh": "沙面岛日落与蓝调时刻", "en": "Shamian Island Golden & Blue Hour", "vi": "Hoàng hôn & Giờ xanh trên Đảo Sa Diện"}, "desc": {"zh": "过桥上沙面岛，在百年古榕与低饱和度欧陆历史建筑之间散步。17:30–18:30前后的珠江堤岸光线柔和，从暖金过渡到沉静的蓝调时刻。", "en": "Cross onto Shamian Island to stroll beneath century-old banyan trees and muted neoclassical facades. Watch the Pearl River shift from warm gold into calm blue hour.", "vi": "Qua cầu sang đảo Sa Diện, dạo bước dưới tán đa trăm tuổi và các tòa nhà châu Âu cổ sắc trầm. Ngắm sông Châu Giang chuyển từ nắng vàng sang giờ xanh dịu mát."}, "tip": {"zh": "从永庆坊步行约15分钟（经黄沙人行天桥直接进岛）；冬季1月江边微凉，建议带件轻薄外套。", "en": "15-min walk from Yongqing Fang via Huangsha footbridge. Bring a light jacket for the January river breeze.", "vi": "Đi bộ 15 phút từ Vĩnh Khánh Phường qua cầu vượt Hoàng Sa. Gió sông tháng 1 hơi se lạnh, nên mang áo khoác nhẹ."}}, {"id": "d1-s4", "time": "19:30 – 21:30", "category": "food", "svg": "claypot-dinner", "image": "./images/claypot-dinner.jpg", "lat": 23.1112, "lng": 113.2462, "title": {"zh": "沙面 / 西关粤菜晚餐 & 沿江夜行", "en": "Cantonese Dinner & Riverside Night Walk", "vi": "Bữa tối Quảng Đông & Dạo đêm ven sông"}, "desc": {"zh": "在沙面周边或老西关吃一顿热气腾腾的粤菜：啫啫煲、白切鸡、清蒸鱼与老火靓汤。饭后沿珠江堤岸慢慢散步回永庆坊。", "en": "Settle into a warm Cantonese dinner nearby—sizzling claypots, poached chicken, steamed fish, and slow-simmered soup—followed by an unhurried riverside walk back.", "vi": "Thưởng thức bữa tối Quảng Đông ấm nóng với niêu đất xèo xèo, gà luộc, cá hấp và canh hầm, rồi tản bộ thư thả dọc bờ sông về chỗ nghỉ."}, "tip": {"zh": "热门老字号（如侨美、惠食佳、雅苑等）建议在17:30左右提前线上取号，减少排队。", "en": "Join the mobile queue online around 17:30 for popular heritage Cantonese restaurants to minimize waiting.", "vi": "Nên lấy số xếp hàng online từ khoảng 17:30 nếu chọn các nhà hàng Quảng Đông lâu đời nổi tiếng."}}]}, {"id": "day-2", "dayNumber": 2, "date": "2027-01-12", "weekday": {"zh": "周二", "en": "Tuesday", "vi": "Thứ Ba"}, "accent": "#56636A", "accentSoft": "#ECEAE3", "theme": {"zh": "西关早茶、东山洋房与二沙岛暮色", "en": "Morning Dim Sum, Dongshankou Villas & Ersha Dusk", "vi": "Dim Sum sáng, Đông Sơn Khẩu & Hoàng hôn Đảo Nhị Sa"}, "summary": {"zh": "一条从西向东的城市剖面：清晨在老西关喝早茶，午后漫游东山口红砖洋房与买手店，傍晚在二沙岛看城市天际线亮灯。", "en": "An eastbound cross-section of Guangzhou—from heritage Liwan yum cha to Dongshankou's red-brick villas and Ersha Island's open riverside skyline.", "vi": "Lát cắt thành phố từ Tây sang Đông: sáng uống trà điểm tâm ở Tây Quan, trưa khám phá biệt thự gạch đỏ Đông Sơn Khẩu, chiều ngắm đường chân trời ở đảo Nhị Sa."}, "stops": [{"id": "d2-s1", "time": "09:30 – 11:00", "category": "food", "svg": "yumcha-garden", "image": "./images/yumcha-garden.jpg", "lat": 23.1235, "lng": 113.2348, "title": {"zh": "老西关早茶（一盅两件）", "en": "Traditional Liwan Yum Cha", "vi": "Thưởng trà & Dim Sum sáng kiểu Lệ Loan"}, "desc": {"zh": "步行前往荔湾湖畔的泮溪酒家（岭南园林景致）或地道老茶楼，慢慢喝一壶普洱或寿眉，点几笼虾饺、红米肠、干蒸烧卖和陈皮红豆沙。", "en": "Walk to Panxi Garden Restaurant by Liwan Lake or a classic teahouse for unhurried pu'er tea, har gow, crispy red rice rolls, siu mai, and aged-peel red bean soup.", "vi": "Đi bộ đến trà lâu Phan Khê bên hồ Lệ Loan (không gian vườn Lĩnh Nam), nhâm nhi trà Phổ Nhĩ cùng há cảo tôm, bánh cuốn gạo đỏ, xíu mại và chè đậu đỏ trần bì."}, "tip": {"zh": "从永庆坊步行10–15分钟可达荔湾湖片区；工作日早上9:30刚好错开最早一批晨练高峰。", "en": "10–15 min walk from Yongqing Fang. Arriving around 09:30 on a Tuesday avoids the earliest rush.", "vi": "Đi bộ 10–15 phút từ Vĩnh Khánh Phường; đi lúc 9:30 ngày thường sẽ dễ chịu và ít đông hơn."}}, {"id": "d2-s2", "time": "11:30 – 15:00", "category": "design", "svg": "dongshan-villa", "image": "./images/dongshan-villa.jpg", "lat": 23.1238, "lng": 113.2952, "title": {"zh": "东山口红砖洋房、画廊与选物店", "en": "Dongshankou Red-Brick Villas & Design Spaces", "vi": "Biệt thự gạch đỏ Đông Sơn Khẩu & Không gian nghệ thuật"}, "desc": {"zh": "沿恤孤院路、培正路、庙前西街和瓦窑后街穿行。看民国清水红砖洋房与空间改造，逛独立买手店、小型艺术展（如逵园/春园一带），找间极简咖啡馆放空午后。", "en": "Explore Xuguyuan Rd, Peizheng Rd, and Miaoqian West St—preserved red-brick villas housing independent design boutiques, small contemporary galleries (Kui Yuan), and restrained minimalist cafés.", "vi": "Dạo qua phố Tuất Cô Viện, Bồi Chính và Miếu Tiền Tây—nơi các biệt thự gạch đỏ cổ nay trở thành cửa hàng thiết kế độc lập, phòng tranh nhỏ và quán cà phê tối giản."}, "tip": {"zh": "地铁1号线直达（黄沙 / 长寿路 → 东山口，约20分钟）。主街人多时可拐进培正路支巷，非常清静。", "en": "Direct Metro Line 1 (20 min). Duck into Peizheng Rd side lanes whenever the main street gets lively.", "vi": "Đi thẳng Metro Tuyến 1 (khoảng 20 phút). Có thể rẽ vào các con hẻm phố Bồi Chính để tận hưởng sự yên tĩnh."}}, {"id": "d2-s3", "time": "15:30 – 18:00", "category": "view", "svg": "ersha-skyline", "image": "./images/ersha-skyline.jpg", "lat": 23.1128, "lng": 113.3065, "title": {"zh": "二沙岛江岸草坪与建筑光影", "en": "Ersha Island Lawns & Dusk Skyline", "vi": "Đảo Nhị Sa & Đường chân trời lên đèn"}, "desc": {"zh": "在星海音乐厅白色现代立面与艺术公园开阔草坪散步，看冬日暖阳洒在江面，静待18:00前后广州塔与珠江新城天际线亮灯。", "en": "Stroll around Xinghai Concert Hall's crisp white geometry and the open riverside lawns as winter sun softens into dusk and Canton Tower lights up across the water.", "vi": "Tản bộ quanh kiến trúc trắng tối giản của Nhà hát Tinh Hải và bãi cỏ ven sông, chờ nắng chiều tắt dần và tháp Quảng Châu lên đèn phía bên kia sông."}, "tip": {"zh": "从东山口打车约10–15分钟直达二沙岛，比换乘公交更省心。", "en": "10–15 min taxi/Didi from Dongshankou—much smoother than transferring buses.", "vi": "Bắt taxi/Didi từ Đông Sơn Khẩu mất khoảng 10–15 phút, tiện hơn nhiều so với đổi xe buýt."}}, {"id": "d2-s4", "time": "18:30 – 21:30", "category": "music", "svg": "listening-bar", "image": "./images/listening-bar.jpg", "lat": 23.1195, "lng": 113.3245, "title": {"zh": "珠江新城晚餐 & 安静听音小酌", "en": "Dinner & Quiet Listening / Jazz Bar", "vi": "Bữa tối & Quán nhạc Jazz / Listening Bar"}, "desc": {"zh": "在珠江新城吃一顿精致顺德菜或当代粤菜；饭后穿过花城广场看城市夜景，或者选一家氛围克制的黑胶 Listening Bar / Jazz Bar 坐一会儿再返程。", "en": "Enjoy refined Shunde or contemporary Cantonese dining in Zhujiang New Town, walk through Huacheng Square, or unwind at an understated vinyl listening or jazz bar before heading back.", "vi": "Thưởng thức ẩm thực Thuận Đức hoặc Quảng Đông hiện đại ở Châu Giang Tân Thành, dạo quảng trường Hoa Thành hoặc ghé quán jazz/đĩa than yên tĩnh trước khi về."}, "tip": {"zh": "返程可坐地铁3/5号线转1号线，或直接打车回永庆坊（晚间打车约25分钟）。", "en": "Return via Metro (Line 3/5 to Line 1) or a ~25-min evening taxi straight back to Yongqing Fang.", "vi": "Về lại Vĩnh Khánh Phường bằng Metro (Tuyến 3/5 chuyển Tuyến 1) hoặc taxi buổi tối khoảng 25 phút."}}]}, {"id": "day-3", "dayNumber": 3, "date": "2027-01-13", "weekday": {"zh": "周三", "en": "Wednesday", "vi": "Thứ Tư"}, "accent": "#787062", "accentSoft": "#ECEAE3", "theme": {"zh": "岭南园林、白鹅潭当代艺术与从容返程", "en": "Lingnan Garden, Bai'etan Art Center & Easy Departure", "vi": "Vườn Lĩnh Nam, Bảo tàng Mỹ thuật Bạch Nga Đàm & Ra về"}, "summary": {"zh": "最后一天全程围绕永庆坊与一江之隔的白鹅潭展开：早上看克制静谧的岭南水榭，下午坐水上巴士过江看当代艺术大展，16:30取行李从容返程。", "en": "Staying tight around Yongqing Fang and Bai'etan across the water—Lingnan courtyard stillness in the morning, ferrying to contemporary art in the afternoon, and a stress-free luggage pickup.", "vi": "Ngày cuối gọn gàng quanh Vĩnh Khánh Phường và bờ sông đối diện: sáng thăm vườn Lĩnh Nam yên bình, chiều đi phà qua sông xem triển lãm đương đại rồi lấy hành lý ra về thảnh thơi."}, "stops": [{"id": "d3-s1", "time": "09:30 – 11:30", "category": "art", "svg": "opera-garden", "image": "./images/opera-garden.jpg", "lat": 23.1162, "lng": 113.2416, "title": {"zh": "粤剧艺术博物馆（周三开放）", "en": "Cantonese Opera Art Museum", "vi": "Bảo tàng Nghệ thuật Việt Kịch"}, "desc": {"zh": "紧邻永庆坊核心区，以广府园林为骨架，回廊、水榭、木雕与灰塑光影非常安静克制。清晨游客较少，顺路也能再走一遍安静的恩宁路。", "en": "Steps from Yongqing Fang—an understated Lingnan garden museum of water pavilions, covered corridors, and carved timberwork. Peaceful in the morning light.", "vi": "Ngay cạnh Vĩnh Khánh Phường với sân vườn Lĩnh Nam thanh lịch, hồ nước, hành lang mái cong và điêu khắc gỗ tinh tế. Rất yên bình vào buổi sáng."}, "tip": {"zh": "步行3–5分钟即达；免费参观，建议提前在「粤剧艺术博物馆」官方小程序预约。", "en": "3–5 min walk. Free admission; reserve a slot in advance via the official WeChat mini-program.", "vi": "Đi bộ 3–5 phút. Miễn phí vào cửa, nên đặt lịch trước trên mini-program WeChat chính thức."}}, {"id": "d3-s2", "time": "11:30 – 13:00", "category": "food", "svg": "roast-lunch", "image": "./images/roast-lunch.jpg", "lat": 23.115, "lng": 113.2422, "title": {"zh": "退房寄存行李 & 西关地道午饭", "en": "Check-out, Luggage Drop & Xiguan Lunch", "vi": "Trả phòng, gửi hành lý & Ăn trưa Tây Quan"}, "desc": {"zh": "回住处退房并将行李寄存在前台，在附近轻松吃一顿焦香瓦煲饭（煲仔饭）或广式烧腊双拼，不赶时间。", "en": "Check out and store suitcases at reception, then enjoy an unhurried lunch of crispy-bottomed claypot rice or Cantonese roast meats nearby.", "vi": "Trả phòng và gửi vali tại lễ tân, sau đó ăn trưa nhẹ nhàng với cơm niêu đất cháy giòn hoặc cơm thịt quay Quảng Đông gần đó."}, "tip": {"zh": "下午景点就在对岸，取行李完全不绕路，轻松零负担。", "en": "Afternoon stops are directly across the river—zero backtracking when picking up bags.", "vi": "Điểm tham quan buổi chiều ngay bên kia sông nên quay lại lấy hành lý cực kỳ thuận đường."}}, {"id": "d3-s3", "time": "13:30 – 16:00", "category": "art", "svg": "baietan-museum", "image": "./images/baietan-museum.jpg", "lat": 23.1035, "lng": 113.2372, "title": {"zh": "白鹅潭大湾区艺术中心（广东美术馆新馆）", "en": "Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Trung tâm Nghệ thuật Bạch Nga Đàm (Bảo tàng Mỹ thuật)"}, "desc": {"zh": "纯白流线型现代建筑体量与临江巨幅落地窗，视野直面三江交汇。常设高水准现当代艺术、建筑与设计展览，空间尺度开阔宁静，非常适合作为整趟旅程的收尾。", "en": "Sweeping minimalist white architectural volumes with panoramic glass overlooking the three-river confluence. Houses curated contemporary art and design exhibitions—a calm, inspiring finale.", "vi": "Công trình kiến trúc trắng tối giản với khung kính lớn hướng ra ngã ba sông Châu Giang. Nơi trưng bày các triển lãm nghệ thuật đương đại và thiết kế tinh tế—cái kết thật đẹp cho chuyến đi."}, "tip": {"zh": "推荐从「黄沙码头」乘水上巴士 S2/过江轮渡约5分钟直达芳村，体验感极佳；也可打车或地铁1号线至芳村站。请提前在官方小程序免费预约门票。", "en": "Take the 5-min river ferry from Huangsha Pier to Fangcun for a lovely crossing (or taxi / Line 1 to Fangcun). Book free tickets online in advance.", "vi": "Nên đi phà sông từ bến Hoàng Sa sang Phương Thôn (chỉ 5 phút) rất thú vị, hoặc đi taxi/Metro Tuyến 1. Nhớ đặt vé miễn phí trước qua WeChat."}}, {"id": "d3-s4", "time": "16:15 – 17:00+", "category": "transit", "svg": "departure-pastry", "image": "./images/departure-pastry.jpg", "lat": 23.1156, "lng": 113.2408, "title": {"zh": "买手信 → 回永庆坊取行李返程", "en": "Local Pastries, Luggage Pickup & Departure", "vi": "Mua bánh đặc sản, lấy hành lý & Khởi hành"}, "desc": {"zh": "过江回到永庆坊片区，顺路买点广式老婆饼、鸡仔饼或核桃酥做手信；约16:30取上行李，从容前往车站或机场。", "en": "Cross back to Yongqing Fang, pick up classic Cantonese pastries (wife cakes, walnut cookies), collect your bags around 16:30, and head smoothly to your train or flight.", "vi": "Quay lại khu Vĩnh Khánh Phường, mua ít bánh đặc sản Quảng Đông (bánh phu thê, bánh quy óc chó), lấy hành lý khoảng 16:30 và di chuyển ra ga hoặc sân bay."}, "tip": {"zh": "至「广州南站」：地铁约45分钟 / 打车约35分钟；至「白云机场」：地铁约60分钟（若乘飞机请按起飞时间提前预留值机缓冲）。", "en": "To Guangzhou South Station: ~45 min metro / ~35 min taxi. To Baiyun Airport: ~60 min metro (leave extra check-in buffer for flights).", "vi": "Ra Ga Nam Quảng Châu: ~45 phút metro / ~35 phút taxi. Ra Sân bay Bạch Vân: ~60 phút metro (nhớ trừ hao thời gian làm thủ tục bay)."}}]}], "checklist": [{"id": "c1", "done": false, "zh": "预约周三「白鹅潭大湾区艺术中心（广东美术馆）」免费门票", "en": "Reserve Wednesday free entry for Bai'etan Art Center (Guangdong Museum of Art)", "vi": "Đặt vé miễn phí Thứ Tư cho Trung tâm Nghệ thuật Bạch Nga Đàm"}, {"id": "c2", "done": false, "zh": "预约周三「粤剧艺术博物馆」免费入园时段", "en": "Reserve Wednesday slot for Cantonese Opera Art Museum", "vi": "Đặt lịch Thứ Tư cho Bảo tàng Nghệ thuật Việt Kịch"}, {"id": "c3", "done": false, "zh": "确认永庆坊周边住宿入住与周三退房寄存行李时间", "en": "Confirm check-in and Wednesday luggage storage with Yongqing Fang stay", "vi": "Xác nhận giờ nhận phòng và gửi hành lý Thứ Tư với nơi ở gần Vĩnh Khánh Phường"}, {"id": "c4", "done": false, "zh": "准备1月广州叠穿衣物（白天气温约15–20°C，早晚江边微凉）", "en": "Pack light layers for January (15–20°C daytime, breezy by the river at night)", "vi": "Chuẩn bị áo khoác nhẹ cho tháng 1 (ban ngày 15–20°C, tối ven sông hơi lạnh)"}, {"id": "c5", "done": false, "zh": "开通羊城通 / 微信或支付宝广州地铁与水上巴士乘车码", "en": "Activate Guangzhou Metro & River Ferry QR transit pass (WeChat / Alipay)", "vi": "Kích hoạt mã QR đi Metro & phà sông Quảng Châu trên WeChat / Alipay"}, {"id": "c6", "done": false, "zh": "带上相机与备用电池/胶卷（永庆坊午后、沙面蓝调、白鹅潭极佳）", "en": "Pack camera, extra battery / film (great light at Yongqing Fang, Shamian & Bai'etan)", "vi": "Mang máy ảnh, pin dự phòng / cuộn phim (ánh sáng rất đẹp ở Vĩnh Khánh Phường, Sa Diện & Bạch Nga Đàm)"}], "notes": {"zh": "把想收藏的咖啡馆、粤菜馆或买手店记在这里。点击右上角「编辑」可修改任意站点或清单，支持预演与撤回；完成后点「导出 itinerary.json」覆盖提交到 GitHub 仓库即可同步更新。", "en": "Jot down saved cafés, Cantonese restaurants, or boutiques here. Click Edit at top-right to modify stops or checklist items (with Preview & Undo), then click Export itinerary.json and commit to GitHub to sync.", "vi": "Ghi chú thêm các quán cà phê, nhà hàng Quảng Đông hoặc tiệm yêu thích tại đây. Nhấn Chỉnh sửa ở góc trên phải để cập nhật lịch trình (hỗ trợ Xem trước & Hoàn tác), sau đó nhấn Tải itinerary.json và đẩy lên GitHub để đồng bộ."}};
 
     const STORAGE_KEY = 'gz_trip_2027_draft_v1';
     const LANG_STORAGE_KEY = 'gz_trip_2027_lang';
@@ -1978,9 +2120,9 @@
         drawerEditTitle: (d, s) => `编辑第 0${d} 天 · 站点 0${s}`,
         drawerAddTitle: (d) => `新增第 0${d} 天站点`,
         lblTime: '时段',
-        lblSvg: '建筑线稿模板',
-        lblImage: '实拍照片路径或 URL（可选）',
-        hintImage: '放入仓库 images/ 目录后填写 ./images/文件名.jpg；留空则使用极简建筑线稿。',
+        lblSvg: '预设实拍配图',
+        lblImage: '自定义照片路径或 URL（可选）',
+        hintImage: '可放入仓库 images/ 目录后填写 ./images/文件名.jpg；留空则使用上方所选广州实拍照片。',
         lblLangScope: '当前编辑语言内容',
         lblTitle: '站点名称',
         lblDesc: '行程叙述',
@@ -2013,18 +2155,18 @@
         schematicBaietan: '白鹅潭',
         schematicScale: '1 公里',
         svgOptions: {
-          'xiguan-noodle': '西关满洲窗与竹升面',
-          'yongqing-bridge': '永庆坊月亮桥与河涌',
-          'shamian-banyan': '沙面古榕与欧陆立面',
-          'claypot-dinner': '砂锅粤菜与江岸夜色',
-          'yumcha-garden': '岭南园林早茶',
-          'dongshan-villa': '东山口红砖洋房',
-          'ersha-skyline': '二沙岛草坪与天际线',
-          'listening-bar': '黑胶听音空间',
-          'opera-garden': '粤剧博物馆水榭',
-          'roast-lunch': '西关瓦煲饭',
-          'baietan-museum': '白鹅潭艺术中心',
-          'departure-pastry': '广式手信与行囊'
+          'xiguan-noodle': '西关竹升云吞面（吴财记实拍）',
+          'yongqing-bridge': '永庆坊骑楼街区实拍',
+          'shamian-banyan': '沙面岛百年古榕与欧陆建筑',
+          'claypot-dinner': '广府白切鸡与地道粤菜',
+          'yumcha-garden': '老西关早茶点心（一盅两件）',
+          'dongshan-villa': '东山口逵园红砖洋房',
+          'ersha-skyline': '二沙岛江岸远眺广州塔暮色',
+          'listening-bar': '珠江新城广州大剧院夜景',
+          'opera-garden': '粤剧艺术博物馆岭南水榭',
+          'roast-lunch': '广式腊味瓦煲饭（煲仔饭）',
+          'baietan-museum': '白鹅潭大湾区艺术中心江景',
+          'departure-pastry': '广式手工老婆饼手信'
         }
       },
       en: {
@@ -2084,9 +2226,9 @@
         drawerEditTitle: (d, s) => `Edit Day 0${d} · Stop 0${s}`,
         drawerAddTitle: (d) => `New Stop for Day 0${d}`,
         lblTime: 'Time Window',
-        lblSvg: 'Architectural Plate',
-        lblImage: 'Photo Path or URL (Optional)',
-        hintImage: 'Place photos in repo images/ folder and enter ./images/photo.jpg, or leave blank for line art.',
+        lblSvg: 'Preset Photograph',
+        lblImage: 'Custom Photo Path or URL (Optional)',
+        hintImage: 'Place custom photos in images/ and enter ./images/photo.jpg, or leave blank to use the selected Guangzhou photo.',
         lblLangScope: 'Editing Language Content',
         lblTitle: 'Stop Title',
         lblDesc: 'Description',
@@ -2119,18 +2261,18 @@
         schematicBaietan: "Bai'etan",
         schematicScale: '1 km',
         svgOptions: {
-          'xiguan-noodle': 'Xiguan Window & Noodles',
-          'yongqing-bridge': 'Yongqing Moon Bridge',
-          'shamian-banyan': 'Shamian Facade & Banyan',
-          'claypot-dinner': 'Cantonese Claypot',
-          'yumcha-garden': 'Lingnan Yum Cha',
-          'dongshan-villa': 'Dongshan Brick Villa',
-          'ersha-skyline': 'Ersha Lawn & Skyline',
-          'listening-bar': 'Vinyl Turntable',
-          'opera-garden': 'Opera Water Pavilion',
-          'roast-lunch': 'Xiguan Claypot Lunch',
-          'baietan-museum': "Bai'etan Art Center",
-          'departure-pastry': 'Pastries & Luggage'
+          'xiguan-noodle': 'Xiguan Wonton Noodles (Wu Cai Ji)',
+          'yongqing-bridge': 'Yongqing Fang Historic Arcade',
+          'shamian-banyan': 'Shamian Island Facade & Banyans',
+          'claypot-dinner': 'Cantonese White-Cut Chicken Dinner',
+          'yumcha-garden': 'Traditional Cantonese Dim Sum',
+          'dongshan-villa': 'Dongshankou Kui Yuan Brick Villa',
+          'ersha-skyline': 'Ersha Island & Canton Tower Dusk',
+          'listening-bar': 'Zhujiang New Town Night Geometry',
+          'opera-garden': 'Cantonese Opera Museum Garden',
+          'roast-lunch': 'Cantonese Cured-Meat Claypot Rice',
+          'baietan-museum': "Bai'etan Art Center Waterfront",
+          'departure-pastry': 'Cantonese Flaky Wife Cakes'
         }
       },
       vi: {
@@ -2190,9 +2332,9 @@
         drawerEditTitle: (d, s) => `Sửa Ngày 0${d} · Điểm 0${s}`,
         drawerAddTitle: (d) => `Thêm điểm mới cho Ngày 0${d}`,
         lblTime: 'Khung giờ',
-        lblSvg: 'Minh họa kiến trúc',
-        lblImage: 'Đường dẫn ảnh chụp (Tùy chọn)',
-        hintImage: 'Đặt ảnh vào thư mục images/ rồi nhập ./images/ten-anh.jpg, hoặc để trống dùng nét vẽ tối giản.',
+        lblSvg: 'Ảnh chụp địa danh mẫu',
+        lblImage: 'Đường dẫn ảnh tùy chỉnh (Tùy chọn)',
+        hintImage: 'Đặt ảnh riêng vào thư mục images/ rồi nhập ./images/ten-anh.jpg, hoặc để trống để dùng ảnh chụp Quảng Châu đã chọn.',
         lblLangScope: 'Ngôn ngữ đang chỉnh sửa',
         lblTitle: 'Tên điểm dừng',
         lblDesc: 'Mô tả chi tiết',
@@ -2225,18 +2367,18 @@
         schematicBaietan: 'Bạch Nga Đàm',
         schematicScale: '1 km',
         svgOptions: {
-          'xiguan-noodle': 'Khung cửa Tây Quan & Mì',
-          'yongqing-bridge': 'Cầu vòm Vĩnh Khánh Phường',
-          'shamian-banyan': 'Kiến trúc cổ & Cây đa Sa Diện',
-          'claypot-dinner': 'Niêu đất Quảng Đông',
-          'yumcha-garden': 'Trà sáng vườn Lĩnh Nam',
-          'dongshan-villa': 'Biệt thự gạch Đông Sơn',
-          'ersha-skyline': 'Bãi cỏ & Chân trời Nhị Sa',
-          'listening-bar': 'Đầu đĩa than tối giản',
-          'opera-garden': 'Thủy tạ Bảo tàng Việt Kịch',
-          'roast-lunch': 'Cơm niêu Tây Quan',
+          'xiguan-noodle': 'Mì hoành thánh Tây Quan (Ngô Tài Ký)',
+          'yongqing-bridge': 'Phố cổ Vĩnh Khánh Phường',
+          'shamian-banyan': 'Kiến trúc cổ & Cây đa Đảo Sa Diện',
+          'claypot-dinner': 'Gà luộc Quảng Đông truyền thống',
+          'yumcha-garden': 'Dim Sum sáng kiểu Quảng Châu',
+          'dongshan-villa': 'Biệt thự gạch đỏ Quỳ Viên (Đông Sơn)',
+          'ersha-skyline': 'Hoàng hôn Nhị Sa & Tháp Quảng Châu',
+          'listening-bar': 'Nhà hát Lớn Quảng Châu về đêm',
+          'opera-garden': 'Sân vườn Bảo tàng Việt Kịch',
+          'roast-lunch': 'Cơm niêu lạp vị Quảng Đông',
           'baietan-museum': 'Trung tâm Nghệ thuật Bạch Nga Đàm',
-          'departure-pastry': 'Bánh đặc sản & Hành lý'
+          'departure-pastry': 'Bánh phu thê truyền thống'
         }
       }
     };
@@ -2272,171 +2414,43 @@
     }
 
     /* ========================================================================
-       4. Nonverbal Architectural Line-Elevation Plates (Zero Baked Text · Zero Red)
+       4. Curated Authentic Guangzhou Real Photographs & CC Attributions
        ======================================================================== */
-    const SVGS = {
-      'xiguan-noodle': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F1EFE9"/>
-          <rect x="28" y="22" width="264" height="176" rx="2" fill="#FAF9F5" stroke="#D5D1C7" stroke-width="1.2"/>
-          <rect x="48" y="38" width="92" height="112" fill="#EAECE9" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="94" y1="38" x2="94" y2="150" stroke="#1E1E1C" stroke-width="1"/>
-          <line x1="48" y1="75" x2="140" y2="75" stroke="#1E1E1C" stroke-width="1"/>
-          <line x1="48" y1="112" x2="140" y2="112" stroke="#1E1E1C" stroke-width="1"/>
-          <rect x="66" y="54" width="56" height="80" fill="#DCE1DF" stroke="#56636A" stroke-width="1"/>
-          <path d="M172 132 C172 168, 256 168, 256 132 Z" fill="#FFFFFF" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="166" y1="132" x2="262" y2="132" stroke="#1E1E1C" stroke-width="1.4"/>
-          <rect x="198" y="159" width="32" height="6" rx="1.5" fill="#FFFFFF" stroke="#1E1E1C" stroke-width="1.2"/>
-          <line x1="194" y1="92" x2="266" y2="120" stroke="#E06324" stroke-width="1.6" stroke-linecap="round"/>
-          <line x1="200" y1="84" x2="270" y2="114" stroke="#1E1E1C" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M196 118 Q201 108 196 98" fill="none" stroke="#8A8880" stroke-width="1.2" stroke-linecap="round"/>
-          <path d="M214 116 Q219 104 214 94" fill="none" stroke="#8A8880" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="48" y1="176" x2="84" y2="176" stroke="#C8C4BA" stroke-width="1.2"/>
-        </svg>`,
-      'yongqing-bridge': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#EFECE5"/>
-          <circle cx="246" cy="56" r="22" fill="#E5DEC9"/>
-          <rect x="0" y="150" width="320" height="70" fill="#E2E6E5"/>
-          <path d="M54 150 Q160 66 266 150" fill="none" stroke="#1E1E1C" stroke-width="1.6"/>
-          <path d="M98 150 A62 62 0 0 1 222 150" fill="#F5F4F0" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M98 150 A62 40 0 0 0 222 150" fill="none" stroke="#56636A" stroke-width="1.1" stroke-dasharray="3 4"/>
-          <path d="M18 150 L18 96 L50 80 L82 96 L82 150" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <rect x="32" y="106" width="11" height="18" fill="none" stroke="#56636A" stroke-width="1.1"/>
-          <rect x="54" y="106" width="11" height="18" fill="none" stroke="#56636A" stroke-width="1.1"/>
-          <line x1="72" y1="176" x2="148" y2="176" stroke="#8A8880" stroke-width="1" opacity="0.5"/>
-          <line x1="172" y1="190" x2="254" y2="190" stroke="#8A8880" stroke-width="1" opacity="0.5"/>
-        </svg>`,
-      'shamian-banyan': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#EAEAE4"/>
-          <rect x="0" y="0" width="320" height="130" fill="#E3E7E8"/>
-          <circle cx="72" cy="46" r="14" fill="#E06324" opacity="0.24"/>
-          <rect x="42" y="70" width="168" height="96" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M60 166 L60 116 A18 18 0 0 1 96 116 L96 166" fill="none" stroke="#1E1E1C" stroke-width="1.3"/>
-          <path d="M108 166 L108 116 A18 18 0 0 1 144 116 L144 166" fill="none" stroke="#1E1E1C" stroke-width="1.3"/>
-          <path d="M156 166 L156 116 A18 18 0 0 1 192 116 L192 166" fill="none" stroke="#1E1E1C" stroke-width="1.3"/>
-          <line x1="36" y1="70" x2="216" y2="70" stroke="#1E1E1C" stroke-width="1.6"/>
-          <circle cx="248" cy="96" r="38" fill="#C9CFC9" opacity="0.55" stroke="#595853" stroke-width="1.2"/>
-          <circle cx="274" cy="112" r="28" fill="#D5DAD4" opacity="0.55"/>
-          <line x1="254" y1="112" x2="254" y2="166" stroke="#1E1E1C" stroke-width="1.6"/>
-          <line x1="240" y1="118" x2="240" y2="166" stroke="#595853" stroke-width="1"/>
-          <rect x="0" y="166" width="320" height="54" fill="#DCE1E2"/>
-        </svg>`,
-      'claypot-dinner': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F1EFE9"/>
-          <circle cx="88" cy="64" r="24" fill="#EAE2D3" stroke="#C8C4BA" stroke-width="1"/>
-          <line x1="88" y1="0" x2="88" y2="40" stroke="#595853" stroke-width="1.2"/>
-          <ellipse cx="182" cy="136" rx="58" ry="14" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M124 136 C124 176, 240 176, 240 136" fill="#E3DDD2" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M140 128 C148 104, 216 104, 224 128" fill="#F5F4F0" stroke="#1E1E1C" stroke-width="1.4"/>
-          <circle cx="182" cy="105" r="5.5" fill="#E06324"/>
-          <path d="M168 90 Q174 78 168 68" fill="none" stroke="#8A8880" stroke-width="1.3" stroke-linecap="round"/>
-          <path d="M196 88 Q202 76 196 66" fill="none" stroke="#8A8880" stroke-width="1.3" stroke-linecap="round"/>
-          <line x1="40" y1="178" x2="280" y2="178" stroke="#C8C4BA" stroke-width="1.2"/>
-        </svg>`,
-      'yumcha-garden': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F3F1EC"/>
-          <circle cx="172" cy="70" r="42" fill="none" stroke="#D4CFC4" stroke-width="1.2" stroke-dasharray="4 4"/>
-          <ellipse cx="118" cy="112" rx="50" ry="13" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M68 112 L68 150 A50 13 0 0 0 168 150 L168 112" fill="#EAE4D7" stroke="#1E1E1C" stroke-width="1.4"/>
-          <ellipse cx="118" cy="132" rx="50" ry="11" fill="none" stroke="#595853" stroke-width="1.1"/>
-          <circle cx="222" cy="134" r="27" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M248 124 C265 118, 265 148, 248 144" fill="none" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M196 128 L180 118" stroke="#1E1E1C" stroke-width="1.6" stroke-linecap="round"/>
-          <ellipse cx="222" cy="107" rx="13" ry="4.5" fill="#ECEAE3" stroke="#1E1E1C" stroke-width="1.2"/>
-          <circle cx="222" cy="102" r="2.5" fill="#E06324"/>
-        </svg>`,
-      'dongshan-villa': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F2EFEA"/>
-          <rect x="64" y="46" width="192" height="134" fill="#E6DFD5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="64" y1="88" x2="256" y2="88" stroke="#595853" stroke-width="1.1"/>
-          <line x1="64" y1="130" x2="256" y2="130" stroke="#595853" stroke-width="1.1"/>
-          <path d="M88 130 L88 102 A14 14 0 0 1 116 102 L116 130 Z" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.3"/>
-          <path d="M146 130 L146 102 A14 14 0 0 1 174 102 L174 130 Z" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.3"/>
-          <path d="M204 130 L204 102 A14 14 0 0 1 232 102 L232 130 Z" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.3"/>
-          <polygon points="56,46 160,24 264,46" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <rect x="148" y="144" width="24" height="36" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.3"/>
-          <circle cx="166" cy="162" r="1.8" fill="#E06324"/>
-        </svg>`,
-      'ersha-skyline': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#EFECE6"/>
-          <rect x="0" y="0" width="320" height="142" fill="#E6E8E9"/>
-          <circle cx="84" cy="54" r="16" fill="#E8DEC8"/>
-          <path d="M222 148 Q234 94 226 42 M242 148 Q230 94 238 42" fill="none" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="232" y1="20" x2="232" y2="42" stroke="#E06324" stroke-width="1.5"/>
-          <line x1="224" y1="68" x2="240" y2="68" stroke="#595853" stroke-width="1"/>
-          <line x1="227" y1="98" x2="237" y2="98" stroke="#595853" stroke-width="1"/>
-          <polygon points="28,148 68,108 142,126 142,148" fill="#FFFFFF" stroke="#1E1E1C" stroke-width="1.4"/>
-          <polygon points="88,148 130,118 176,136 176,148" fill="#F5F4F0" stroke="#1E1E1C" stroke-width="1.2"/>
-          <rect x="0" y="148" width="320" height="22" fill="#DDE1DC"/>
-          <rect x="0" y="170" width="320" height="50" fill="#DCE0E2"/>
-        </svg>`,
-      'listening-bar': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#ECEAE3"/>
-          <rect x="52" y="38" width="216" height="144" rx="6" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <circle cx="136" cy="110" r="48" fill="#1E1E1C"/>
-          <circle cx="136" cy="110" r="35" fill="none" stroke="#454440" stroke-width="1"/>
-          <circle cx="136" cy="110" r="23" fill="none" stroke="#454440" stroke-width="1"/>
-          <circle cx="136" cy="110" r="12" fill="#E06324"/>
-          <circle cx="136" cy="110" r="2.8" fill="#FAF9F5"/>
-          <circle cx="228" cy="68" r="9.5" fill="#ECEAE3" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="226" y1="76" x2="186" y2="130" stroke="#1E1E1C" stroke-width="1.6" stroke-linecap="round"/>
-          <rect x="216" y="148" width="28" height="8" rx="4" fill="#E2DFD7"/>
-        </svg>`,
-      'opera-garden': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#EFF1ED"/>
-          <path d="M58 108 Q160 68 262 108" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.5"/>
-          <path d="M84 88 Q160 58 236 88" fill="#E3E6E2" stroke="#1E1E1C" stroke-width="1.3"/>
-          <line x1="94" y1="108" x2="94" y2="154" stroke="#1E1E1C" stroke-width="1.5"/>
-          <line x1="226" y1="108" x2="226" y2="154" stroke="#1E1E1C" stroke-width="1.5"/>
-          <line x1="138" y1="108" x2="138" y2="154" stroke="#595853" stroke-width="1.2"/>
-          <line x1="182" y1="108" x2="182" y2="154" stroke="#595853" stroke-width="1.2"/>
-          <rect x="0" y="154" width="320" height="66" fill="#E0E4E2"/>
-          <line x1="88" y1="170" x2="232" y2="170" stroke="#8A8880" stroke-width="1" opacity="0.55"/>
-          <line x1="114" y1="184" x2="206" y2="184" stroke="#8A8880" stroke-width="1" opacity="0.4"/>
-        </svg>`,
-      'roast-lunch': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F2F0EA"/>
-          <circle cx="132" cy="112" r="46" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <circle cx="132" cy="112" r="34" fill="#ECE7DC" stroke="#595853" stroke-width="1.1" stroke-dasharray="3 3"/>
-          <circle cx="122" cy="106" r="6.5" fill="#E06324" opacity="0.75"/>
-          <circle cx="144" cy="116" r="8.5" fill="#787062" opacity="0.45"/>
-          <circle cx="228" cy="126" r="22" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <circle cx="228" cy="126" r="13" fill="#DFE3DF"/>
-          <line x1="196" y1="74" x2="262" y2="74" stroke="#1E1E1C" stroke-width="1.4" stroke-linecap="round"/>
-          <line x1="196" y1="82" x2="262" y2="82" stroke="#1E1E1C" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>`,
-      'baietan-museum': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#EEF0EE"/>
-          <path d="M24 150 L24 94 C78 72, 148 76, 206 96 C244 108, 276 92, 296 82 L296 150 Z" fill="#FFFFFF" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M44 114 C98 98, 162 102, 212 116 C244 124, 266 116, 280 110 L280 134 L44 134 Z" fill="#DFE5E6" stroke="#56636A" stroke-width="1.2"/>
-          <line x1="104" y1="105" x2="104" y2="134" stroke="#FFFFFF" stroke-width="1.4"/>
-          <line x1="164" y1="106" x2="164" y2="134" stroke="#FFFFFF" stroke-width="1.4"/>
-          <line x1="224" y1="114" x2="224" y2="134" stroke="#FFFFFF" stroke-width="1.4"/>
-          <rect x="0" y="150" width="320" height="70" fill="#DCE2E3"/>
-          <path d="M36 174 Q160 164 284 178" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.8"/>
-        </svg>`,
-      'departure-pastry': () => `
-        <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="220" fill="#F2F0EA"/>
-          <rect x="62" y="92" width="96" height="72" rx="3" fill="#FAF9F5" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="110" y1="92" x2="110" y2="164" stroke="#E06324" stroke-width="1.6"/>
-          <line x1="62" y1="128" x2="158" y2="128" stroke="#E06324" stroke-width="1.6"/>
-          <rect x="190" y="72" width="66" height="92" rx="8" fill="#E6E3DA" stroke="#1E1E1C" stroke-width="1.4"/>
-          <path d="M210 72 L210 54 L236 54 L236 72" fill="none" stroke="#1E1E1C" stroke-width="1.4"/>
-          <line x1="208" y1="92" x2="208" y2="144" stroke="#8A8880" stroke-width="1.2"/>
-          <line x1="238" y1="92" x2="238" y2="144" stroke="#8A8880" stroke-width="1.2"/>
-        </svg>`
+    const PRESET_PHOTOS = {
+      'xiguan-noodle': './images/xiguan-noodle.jpg',
+      'yongqing-bridge': './images/yongqing-bridge.jpg',
+      'shamian-banyan': './images/shamian-banyan.jpg',
+      'claypot-dinner': './images/claypot-dinner.jpg',
+      'yumcha-garden': './images/yumcha-garden.jpg',
+      'dongshan-villa': './images/dongshan-villa.jpg',
+      'ersha-skyline': './images/ersha-skyline.jpg',
+      'listening-bar': './images/listening-bar.jpg',
+      'opera-garden': './images/opera-garden.jpg',
+      'roast-lunch': './images/roast-lunch.jpg',
+      'baietan-museum': './images/baietan-museum.jpg',
+      'departure-pastry': './images/departure-pastry.jpg'
     };
+
+    const PHOTO_CREDITS = {
+      'xiguan-noodle': 'Photo: DragonSamYU · CC BY-SA 4.0',
+      'yongqing-bridge': 'Photo: 钉钉 · CC BY-SA 4.0',
+      'shamian-banyan': 'Photo: Marvin Wan · CC BY-SA 2.0',
+      'claypot-dinner': 'Photo: Sjschen · CC BY-SA 3.0',
+      'yumcha-garden': 'Photo: LeonardKong · CC BY 2.0',
+      'dongshan-villa': 'Photo: 古海岸遗址 · CC BY-SA 4.0',
+      'ersha-skyline': 'Photo: 钉钉 · CC BY-SA 4.0',
+      'listening-bar': 'Photo: Yj Huang · CC BY-SA 3.0',
+      'opera-garden': 'Photo: 钉钉 · CC BY-SA 4.0',
+      'roast-lunch': 'Photo: Alpha · CC BY-SA 2.0',
+      'baietan-museum': 'Photo: YikyuenG · CC BY-SA 4.0',
+      'departure-pastry': 'Photo: Eukbimga · CC BY-SA 3.0'
+    };
+
+    function resolveStopPhoto(stop) {
+      const custom = stop && stop.image && stop.image.trim();
+      if (custom) return custom;
+      return PRESET_PHOTOS[stop && stop.svg] || PRESET_PHOTOS['yongqing-bridge'];
+    }
 
     /* ========================================================================
        5. Application State, Undo Stack, and Preview-Confirm-Execute Engine
@@ -3235,11 +3249,15 @@
 
           <div class="stops-list">
             ${day.stops.map((stop, sIdx) => {
-              const svgFn = SVGS[stop.svg] || SVGS['yongqing-bridge'];
-              const hasPhoto = stop.image && stop.image.trim();
-              const plateHtml = hasPhoto
-                ? `<img src="${escapeHtml(stop.image.trim())}" alt="${escapeHtml(tr(stop.title))}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${svgFn()}</div>`
-                : svgFn();
+              const photoSrc = resolveStopPhoto(stop);
+              const fallbackSrc = PRESET_PHOTOS[stop.svg] || PRESET_PHOTOS['yongqing-bridge'];
+              const plateHtml = `
+                <img src="${escapeHtml(photoSrc)}"
+                     alt="${escapeHtml(tr(stop.title))}"
+                     decoding="async"
+                     onerror="if(this.src.indexOf('${escapeHtml(fallbackSrc)}')===-1){this.src='${escapeHtml(fallbackSrc)}';}" />
+                <span class="stop-plate-zoom" aria-hidden="true">${icon('expand', 'ico-sm')}</span>
+              `;
 
               const isGhostTarget = Boolean(stop.__isGhostTarget);
               const isGhostDelete = ghostDeleteTarget && ghostDeleteTarget.kind === 'stop' && ghostDeleteTarget.dIdx === dIdx && ghostDeleteTarget.sIdx === sIdx;
@@ -3269,7 +3287,7 @@
                     <div class="stop-coords">${escapeHtml(coordsLabel)}</div>
                   </div>
 
-                  <div class="stop-plate">
+                  <div class="stop-plate" onclick="openPhotoLightbox(${dIdx}, ${sIdx})" role="button" tabindex="0" aria-label="${escapeHtml(tr(stop.title))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhotoLightbox(${dIdx}, ${sIdx});}">
                     ${plateHtml}
                   </div>
 
@@ -3792,7 +3810,38 @@
     document.getElementById('toast-undo-btn').addEventListener('click', performUndo);
     document.getElementById('print-btn').addEventListener('click', () => window.print());
 
-    // Keyboard shortcuts (Ctrl/Cmd + Z for Undo, Escape to close preview/drawer)
+    window.openPhotoLightbox = function(dIdx, sIdx) {
+      const data = getEffectiveData();
+      const day = data.days[dIdx];
+      const stop = day && day.stops[sIdx];
+      if (!stop) return;
+      const lb = document.getElementById('photo-lightbox');
+      const img = document.getElementById('lightbox-img');
+      const titleEl = document.getElementById('lightbox-title');
+      const creditEl = document.getElementById('lightbox-credit');
+
+      const src = resolveStopPhoto(stop);
+      img.src = src;
+      img.alt = tr(stop.title);
+      titleEl.textContent = `0${day.dayNumber}.0${sIdx + 1} · ${tr(stop.title)}`;
+
+      const isPreset = !stop.image || stop.image === PRESET_PHOTOS[stop.svg];
+      creditEl.textContent = isPreset ? (PHOTO_CREDITS[stop.svg] || '') : stop.time;
+
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+    };
+
+    function closePhotoLightbox() {
+      const lb = document.getElementById('photo-lightbox');
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('lightbox-close-btn').addEventListener('click', closePhotoLightbox);
+    document.getElementById('photo-lightbox').addEventListener('click', closePhotoLightbox);
+
+    // Keyboard shortcuts (Ctrl/Cmd + Z for Undo, Escape to close lightbox/preview/drawer)
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -3803,7 +3852,9 @@
           }
         }
       } else if (e.key === 'Escape') {
-        if (isPickingOnMap) {
+        if (document.getElementById('photo-lightbox').classList.contains('open')) {
+          closePhotoLightbox();
+        } else if (isPickingOnMap) {
           isPickingOnMap = false;
           document.getElementById('map-pick-hint').classList.remove('active');
           openDrawerWithBuffer();
@@ -3951,6 +4002,19 @@
       persistDraft();
     });
 
+    function upgradeEmptyPhotoPaths(data) {
+      if (!data || !Array.isArray(data.days)) return data;
+      data.days.forEach(day => {
+        if (!Array.isArray(day.stops)) return;
+        day.stops.forEach(stop => {
+          if (!stop.image || !stop.image.trim()) {
+            stop.image = PRESET_PHOTOS[stop.svg] || PRESET_PHOTOS['yongqing-bridge'];
+          }
+        });
+      });
+      return data;
+    }
+
     async function loadInitialData() {
       let fetched = null;
       try {
@@ -3958,12 +4022,15 @@
         if (res.ok) fetched = await res.json();
       } catch (e) {}
 
-      repoDataSnapshot = cloneData(fetched || FALLBACK_DATA);
+      repoDataSnapshot = upgradeEmptyPhotoPaths(cloneData(fetched || FALLBACK_DATA));
       const savedDraft = localStorage.getItem(STORAGE_KEY);
       if (savedDraft) {
         try {
           const parsed = JSON.parse(savedDraft);
-          tripData = (parsed && parsed.meta && Array.isArray(parsed.days)) ? parsed : cloneData(repoDataSnapshot);
+          tripData = (parsed && parsed.meta && Array.isArray(parsed.days))
+            ? upgradeEmptyPhotoPaths(parsed)
+            : cloneData(repoDataSnapshot);
+          persistDraft();
         } catch (e) {
           tripData = cloneData(repoDataSnapshot);
         }
